@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dasbor di TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="position:relative;width:1280px;height:720px;overflow:hidden;background:#171513;color:#FFFFFF;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+<sc-if value="{{ beranda }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;display:flex">
+<div style="width:768px;flex:none;display:flex;flex-direction:column">
+<div style="position:relative;height:432px;flex:none;overflow:hidden"><dc-import name="Foto" scene="{{ foto.scene }}" src="{{ foto.src }}" mode="utuh" hint-size="100%,100%"></dc-import></div>
+<div style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;padding-left:40px;display:flex;flex-direction:column;justify-content:center">
+<div style="font-size:116px;font-weight:700;line-height:1;letter-spacing:-4px">15.42</div>
+<div style="margin-top:12px;font-size:25px;font-weight:500">Kamis, 31 Desember 2026</div>
+</div>
+<sc-if value="{{ adaPengingat }}" hint-placeholder-val="{{ true }}">
+<div style="width:362px;box-sizing:border-box;flex:none;background:#FF8A3D;color:#171513;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+<div><div style="display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"></path><path d="M10 20.5a2.2 2.2 0 0 0 4 0"></path></svg>{{ ingat.jam }}</div><div style="margin-top:10px;font-size:29px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">{{ ingat.judul }}</div></div>
+<sc-if value="{{ adaLalu }}" hint-placeholder-val="{{ true }}"><div style="border-top:2px solid #171513;padding-top:12px;font-size:22px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">{{ lalu.jam }} {{ lalu.judul }}</div></sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="flex:1;min-width:0;padding:34px 36px 32px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:20px">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-for list="{{ agenda }}" as="hari" hint-placeholder-count="3">
+<div>
+<div style="font-size:22px;font-weight:600;color:#C9C1B8">{{ hari.nama }}</div>
+<sc-for list="{{ hari.acara }}" as="a" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;margin-top:9px;font-size:25px;line-height:1.25">
+<span style="flex:none;width:12px;height:12px;border-radius:50%;background:{{ a.warna }};margin-right:12px"></span>
+<span style="flex:none;width:108px;font-size:23px;color:#DCD5CD">{{ a.jam }}</span>
+<span style="min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.judul }}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="border-top:2px solid #3A3531;padding-top:18px">
+<div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600;color:#C9C1B8"><span>Tugas</span><span>{{ sisa }}</span></div>
+<sc-for list="{{ tugas }}" as="t" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:16px;margin-top:10px;font-size:25px;line-height:1.25;color:{{ t.warna }}">
+<span style="flex:none;box-sizing:border-box;width:28px;height:28px;border-radius:8px;border:3px solid {{ t.garis }};background:{{ t.isi }}"></span>
+<span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:{{ t.coret }}">{{ t.judul }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ minggu }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:40px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:44px;font-weight:700;line-height:1.1">Minggu ini</div><div style="font-size:44px;font-weight:700;line-height:1.1">15.42</div></div>
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px">
+<sc-for list="{{ pekan }}" as="h" hint-placeholder-count="7">
+<div style="background:{{ h.latar }};border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+<div style="background:{{ h.kepala }};color:{{ h.tinta }};padding:14px 14px 12px"><div style="font-size:20px;font-weight:600">{{ h.nama }}</div><div style="font-size:40px;font-weight:700;line-height:1.1">{{ h.tgl }}</div></div>
+<div style="padding:16px 14px;display:flex;flex-direction:column;gap:20px">
+<sc-for list="{{ h.acara }}" as="a" hint-placeholder-count="2">
+<div><div style="display:flex;align-items:center;gap:8px;font-size:19px;color:#DCD5CD"><span style="width:11px;height:11px;border-radius:50%;background:{{ a.warna }}"></span>{{ a.jam }}</div><div style="margin-top:3px;font-size:22px;font-weight:600;line-height:1.25">{{ a.judul }}</div></div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ penuh }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0"><dc-import name="Foto" scene="{{ foto.scene }}" src="{{ foto.src }}" mode="utuh" hint-size="100%,100%"></dc-import>
+<div style="position:absolute;left:0;right:0;bottom:0;height:240px;background:linear-gradient(to top,rgba(15,12,10,.82),rgba(15,12,10,0))"></div>
+<div style="position:absolute;left:48px;right:48px;bottom:38px;display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:72px;font-weight:700;line-height:1;letter-spacing:-2px">15.42</div><div style="font-size:26px;font-weight:500">{{ foto.judul }}</div></div>
+</div>
+</sc-if>
+<sc-if value="{{ bingkai }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#6B432A">
+<div style="position:absolute;inset:22px;background:#F6F5F3;box-shadow:inset 0 5px 16px rgba(40,22,10,.45)"></div>
+<div style="position:absolute;left:92px;right:92px;top:76px;bottom:112px;overflow:hidden"><dc-import name="Foto" scene="{{ foto.scene }}" src="{{ foto.src }}" mode="mat" hint-size="100%,100%"></dc-import></div>
+<div style="position:absolute;left:92px;right:92px;bottom:46px;display:flex;justify-content:space-between;color:#2B2724;font-size:28px;font-weight:600"><span>{{ foto.judul }}</span><span>15.42</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ kolase }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:grid;grid-template-columns:618px minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;padding:12px;box-sizing:border-box">
+<div style="position:relative;overflow:hidden"><dc-import name="Foto" scene="{{ kol1.scene }}" src="{{ kol1.src }}" mode="utuh" hint-size="100%,100%"></dc-import></div>
+<div style="position:relative;grid-row:span 2;overflow:hidden"><dc-import name="Foto" scene="{{ kol2.scene }}" src="{{ kol2.src }}" mode="utuh" hint-size="100%,100%"></dc-import></div>
+<div style="position:relative;overflow:hidden"><dc-import name="Foto" scene="{{ kol3.scene }}" src="{{ kol3.src }}" mode="utuh" hint-size="100%,100%"></dc-import></div>
+<div style="position:absolute;right:30px;bottom:30px;background:#171513;border-radius:14px;padding:12px 20px;font-size:40px;font-weight:700;line-height:1">15.42</div>
+</div>
+</sc-if>
+<sc-if value="{{ sambung }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex">
+<div style="width:560px;box-sizing:border-box;padding:0 40px 0 72px;display:flex;flex-direction:column;justify-content:center;gap:26px;font-size:28px;line-height:1.35">
+<h1 style="margin:0;font-size:52px;line-height:1.1;letter-spacing:-1px">Hubungkan tablet</h1>
+<div>Buka aplikasi Dasbor di tablet Android.</div>
+<div>Pastikan tablet memakai Wi-Fi yang sama dengan TV.</div>
+<div>Pilih TV ini, lalu ketik kodenya.</div>
+</div>
+<div style="flex:1;background:#FF8A3D;color:#171513;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="font-size:30px;font-weight:600">Kode TV ruang keluarga</div><div style="font-size:168px;font-weight:800;line-height:1.1;letter-spacing:10px">4827</div><div style="font-size:24px;font-weight:500">Berlaku 5 menit</div></div>
+</div>
+</sc-if>
+<sc-if value="{{ adaMuncul }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(12,10,9,.62)"></div>
+<div style="position:absolute;left:180px;right:180px;top:170px;background:#FF8A3D;color:#171513;border-radius:28px;overflow:hidden;padding:44px 52px 40px;display:flex;gap:36px;align-items:flex-start">
+<svg aria-hidden="true" width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"></path><path d="M10 20.5a2.2 2.2 0 0 0 4 0"></path></svg>
+<div style="min-width:0"><div style="font-size:30px;font-weight:600">Pengingat pukul {{ muncul.jam }}</div><div style="margin-top:8px;font-size:58px;font-weight:800;line-height:1.12;letter-spacing:-1px">{{ muncul.judul }}</div>
+<div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:14px"><button type="button" onClick="{{ selesai }}" style="min-height:62px;border:3px solid #171513;border-radius:14px;padding:0 24px;font:700 26px 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:#171513;color:#FFFFFF">OK: selesai</button><button type="button" onClick="{{ tunda }}" style="min-height:62px;border:3px solid #171513;border-radius:14px;padding:0 24px;font:700 26px 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:#FF8A3D;color:#171513">Kembali: tunda 10 menit</button></div>
+<div style="margin-top:26px;font-size:24px;font-weight:600">Menutup sendiri dalam {{ detik }} detik</div></div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:12px;background:#D96A20"><div style="width:{{ sisaLebar }};height:100%;background:#171513"></div></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 720}}'>
+class Component extends DCLogic {
+renderVals() {
+const AWAL = {
+view: 'beranda', gaya: 'penuh', foto: 0, muncul: null,
+kalender: [{ id: 'keluarga', nama: 'Keluarga', warna: '#8CCBFF', aktif: true }, { id: 'kerja', nama: 'Kerja', warna: '#FFB27F', aktif: true }],
+tugas: [{ id: 1, judul: 'Kirim laporan akhir tahun', selesai: false }, { id: 2, judul: 'Bayar tagihan listrik', selesai: false }, { id: 3, judul: 'Beli buah untuk malam ini', selesai: false }, { id: 4, judul: 'Balas email vendor', selesai: true }],
+pengingat: [{ id: 1, jam: '15.45', judul: 'Siap-siap jemput Naya', ulang: 'Sekali', aktif: true }, { id: 2, jam: '21.00', judul: 'Kunci pintu dan pagar', ulang: 'Setiap hari', aktif: true }, { id: 3, jam: '06.30', judul: 'Siapkan bekal sekolah', ulang: 'Senin sampai Jumat', aktif: true }],
+fotoList: [{ id: 'a', scene: 'pantai', src: '', judul: 'Liburan di pantai' }, { id: 'b', scene: 'sawah', src: '', judul: 'Pagi di rumah Eyang' }, { id: 'c', scene: 'kemah', src: '', judul: 'Berkemah di danau' }, { id: 'd', scene: 'layang', src: '', judul: 'Main layang-layang', tegak: true }]
+};
+const ACARA = [
+{ h: 0, jam: '10.00', judul: 'Presentasi klien', k: 'kerja' }, { h: 1, jam: '13.00', judul: 'Tinjau desain', k: 'kerja' }, { h: 2, jam: '09.00', judul: 'Rapat tim', k: 'kerja' }, { h: 2, jam: '18.30', judul: 'Arisan keluarga', k: 'keluarga' },
+{ h: 3, jam: '09.00', judul: 'Rapat tutup bulan', k: 'kerja' }, { h: 3, jam: '16.00', judul: 'Jemput Naya les renang', k: 'keluarga' }, { h: 3, jam: '19.30', judul: 'Makan malam keluarga', k: 'keluarga' },
+{ h: 4, jam: 'Seharian', judul: 'Tahun Baru', k: 'keluarga' }, { h: 4, jam: '10.00', judul: 'Ke rumah Eyang', k: 'keluarga' }, { h: 5, jam: '08.00', judul: 'Servis mobil', k: 'keluarga' }, { h: 6, jam: '07.00', judul: 'Jalan pagi bersama', k: 'keluarga' }
+];
+const d = this.props.data || AWAL, view = this.props.view || d.view, gaya = this.props.gaya || d.gaya;
+const kal = {}; d.kalender.forEach((k) => { if (k.aktif) kal[k.id] = k.warna; });
+const acara = ACARA.filter((a) => kal[a.k]).map((a) => ({ ...a, warna: kal[a.k] }));
+const agenda = [{ nama: 'Hari ini', acara: acara.filter((a) => a.h === 3 && a.jam > '15.42') }, { nama: 'Besok, Jumat', acara: acara.filter((a) => a.h === 4).sort((a, b) => (a.jam === 'Seharian' ? -1 : 1)) }, { nama: 'Sabtu, 2 Januari', acara: acara.filter((a) => a.h === 5) }].filter((x) => x.acara.length);
+const belum = d.tugas.filter((t) => !t.selesai), urut = belum.concat(d.tugas.filter((t) => t.selesai));
+const tugas = urut.slice(0, 4).map((t) => ({ ...t, warna: t.selesai ? '#A49C93' : '#FFFFFF', garis: t.selesai ? '#8CCBFF' : '#C9C1B8', isi: t.selesai ? '#8CCBFF' : 'transparent', coret: t.selesai ? 'line-through' : 'none' }));
+const f = d.fotoList.length ? d.fotoList : AWAL.fotoList, mulai = this.props.foto === undefined ? d.foto : Number(this.props.foto), ft = (n) => f[(mulai + n) % f.length];
+const putar = f.map((x, i) => ft(i)), tegak = putar.find((x) => x.tegak), lebar = putar.filter((x) => x !== tegak), kol2 = tegak || lebar[1] || ft(0), kol1 = lebar[0] || ft(0), kol3 = lebar.filter((x) => x !== kol1 && x !== kol2)[0] || kol1;
+const aktif = d.pengingat.filter((p) => p.aktif).sort((a, b) => a.jam.localeCompare(b.jam));
+const antre = aktif.filter((p) => p.jam > '15.42').concat(aktif.filter((p) => p.jam <= '15.42')), ingat = antre[0], lalu = antre[1];
+const hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'], tgl = [28, 29, 30, 31, 1, 2, 3];
+const pekan = hari.map((nama, i) => ({ nama, tgl: tgl[i], acara: acara.filter((a) => a.h === i), latar: i === 3 ? '#3A2A1F' : '#26221F', kepala: i === 3 ? '#FF8A3D' : '#322D29', tinta: i === 3 ? '#171513' : '#FFFFFF' }));
+const muncul = this.props.muncul || d.muncul, b = view === 'bingkai', detik = muncul && muncul.detik !== undefined ? muncul.detik : 10, kirim = (jenis) => () => this.props.onRemote && this.props.onRemote(jenis);
+return { foto: ft(0), kol1, kol2, kol3, agenda, tugas, sisa: belum.length ? belum.length + ' belum selesai' : 'Semua selesai', ingat: ingat || {}, lalu: lalu || {}, adaLalu: !!lalu, adaPengingat: !!ingat, pekan, muncul: muncul || {}, adaMuncul: !!muncul, detik, sisaLebar: detik * 10 + '%', selesai: kirim('selesai'), tunda: kirim('tunda'),
+beranda: view === 'beranda', minggu: view === 'minggu', sambung: view === 'sambung', penuh: b && gaya === 'penuh', bingkai: b && gaya === 'bingkai', kolase: b && gaya === 'kolase' };
+}
+}
+</script>
+</body>
+</html>

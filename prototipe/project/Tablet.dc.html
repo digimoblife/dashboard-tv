@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Aplikasi tablet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #0B5C94;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:800px;height:1180px;box-sizing:border-box;overflow:hidden;background:#FFFFFF;color:#171513;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:18px;line-height:1.4;display:flex;flex-direction:column">
+<div style="flex:none;background:#FF8A3D;padding:28px 36px 26px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><div style="font-size:30px;font-weight:800;letter-spacing:-.5px">Dasbor keluarga</div><div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600"><span style="width:12px;height:12px;border-radius:50%;background:#171513"></span>TV ruang keluarga tersambung</div></div>
+<div style="font-size:17px;font-weight:600">Yang tampil di TV</div>
+<div style="margin-top:-8px"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#ECEAE7;border-radius:16px;padding:6px"><sc-for list="{{ tampil }}" as="s" hint-placeholder-count="3"><button type="button" onClick="{{ s.pilih }}" aria-pressed="{{ s.aktif }}" style="min-height:52px;border:0;border-radius:11px;font:600 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:{{ s.latar }};color:{{ s.tinta }}">{{ s.nama }}</button></sc-for></div></div>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:30px 36px;display:flex;flex-direction:column;gap:24px">
+<sc-if value="{{ tTugas }}" hint-placeholder-val="{{ true }}">
+<h1 style="margin:0;font-size:30px;line-height:1.15;letter-spacing:-.5px">Tugas</h1>
+<form onSubmit="{{ tambahTugas }}" style="display:flex;gap:12px;align-items:flex-end"><label style="display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;min-width:0;flex:1">Tugas baru<input id="tugas-baru" value="{{ drafTugas }}" onChange="{{ ubahTugas }}" autocomplete="off" placeholder="Misalnya: beli galon" style="box-sizing:border-box;min-height:56px;border:2px solid #8B837A;border-radius:14px;padding:0 16px;font:500 18px 'Plus Jakarta Sans',sans-serif;color:#171513;background:#FFFFFF;width:100%"></label><button type="submit" style="min-height:56px;border:0;border-radius:14px;padding:0 26px;background:#171513;color:#FFFFFF;font:700 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Tambah</button></form>
+<div><sc-for list="{{ tugas }}" as="t" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px;border-bottom:2px solid #ECEAE7"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:68px;font-size:20px;font-weight:500;color:{{ t.warna }};text-decoration:{{ t.coret }};cursor:pointer"><input type="checkbox" checked="{{ t.selesai }}" onChange="{{ t.balik }}" style="flex:none;width:28px;height:28px;accent-color:#0B5C94">{{ t.judul }}</label><button type="button" onClick="{{ t.hapus }}" aria-label="Hapus tugas" style="min-height:48px;border:0;background:none;padding:0 12px;font:600 16px 'Plus Jakarta Sans',sans-serif;color:#8A2F12;cursor:pointer">Hapus</button></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ tIngat }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin:0;font-size:30px;line-height:1.15;letter-spacing:-.5px">Pengingat</h1>
+<form onSubmit="{{ tambahIngat }}" style="display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px"><label style="display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;min-width:0">Ingatkan tentang<input id="ingat-judul" value="{{ drafIngat }}" onChange="{{ ubahIngat }}" autocomplete="off" placeholder="Misalnya: minum obat" style="box-sizing:border-box;min-height:56px;border:2px solid #8B837A;border-radius:14px;padding:0 16px;font:500 18px 'Plus Jakarta Sans',sans-serif;color:#171513;background:#FFFFFF;width:100%"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;min-width:0">Jam<input id="ingat-jam" type="time" value="{{ drafJam }}" onChange="{{ ubahJam }}" style="box-sizing:border-box;min-height:56px;border:2px solid #8B837A;border-radius:14px;padding:0 16px;font:500 18px 'Plus Jakarta Sans',sans-serif;color:#171513;background:#FFFFFF;width:100%"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;min-width:0">Ulangi<select id="ingat-ulang" value="{{ drafUlang }}" onChange="{{ ubahUlang }}" style="box-sizing:border-box;min-height:56px;border:2px solid #8B837A;border-radius:14px;padding:0 16px;font:500 18px 'Plus Jakarta Sans',sans-serif;color:#171513;background:#FFFFFF;width:100%"><option>Sekali</option><option>Setiap hari</option><option>Senin sampai Jumat</option></select></label><button type="submit" style="min-height:56px;border:0;border-radius:14px;padding:0 26px;background:#171513;color:#FFFFFF;font:700 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer;align-self:end;padding:0">Tambah</button></form>
+<div><sc-for list="{{ pengingat }}" as="p" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:18px;border-bottom:2px solid #ECEAE7;min-height:92px;color:{{ p.warna }}"><div style="flex:none;width:92px;font-size:30px;font-weight:700">{{ p.jam }}</div><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:600">{{ p.judul }}</div><div style="font-size:16px;color:#5F5850">{{ p.ulang }}</div></div><button type="button" onClick="{{ p.coba }}" style="min-height:48px;border:2px solid #171513;border-radius:12px;background:#FFFFFF;padding:0 16px;font:600 16px 'Plus Jakarta Sans',sans-serif;color:#171513;cursor:pointer">{{ p.label }}</button><label style="display:flex;align-items:center;gap:8px;min-height:48px;font-size:16px;font-weight:600;color:#171513"><input type="checkbox" checked="{{ p.aktif }}" onChange="{{ p.balik }}" style="width:28px;height:28px;accent-color:#0B5C94">Aktif</label></div></sc-for></div>
+<div style="font-size:17px;color:#5F5850">Pengingat muncul di TV selama 10 detik, lalu menutup sendiri. Bunyinya satu nada pendek di TV dan tablet, bukan alarm.</div>
+</sc-if>
+<sc-if value="{{ tFoto }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h1 style="margin:0;font-size:30px;line-height:1.15;letter-spacing:-.5px">Foto keluarga</h1><label style="min-height:56px;border:0;border-radius:14px;padding:0 26px;background:#171513;color:#FFFFFF;font:700 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer;display:flex;align-items:center;position:relative;overflow:hidden">Tambah foto<input id="foto-baru" type="file" accept="image/*" multiple="{{ true }}" onChange="{{ tambahFoto }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0"></label></div>
+<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:16px;font-size:17px;font-weight:600"><span>Gaya bingkai</span><span style="font-weight:500;color:#5F5850">Foto selalu tampil utuh di TV</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#ECEAE7;border-radius:16px;padding:6px"><sc-for list="{{ gaya }}" as="s" hint-placeholder-count="3"><button type="button" onClick="{{ s.pilih }}" aria-pressed="{{ s.aktif }}" style="min-height:52px;border:0;border-radius:11px;font:600 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:{{ s.latar }};color:{{ s.tinta }}">{{ s.nama }}</button></sc-for></div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px"><sc-for list="{{ foto }}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{ f.pilih }}" aria-pressed="{{ f.aktif }}" style="border:0;background:none;padding:0;text-align:left;font:600 17px 'Plus Jakarta Sans',sans-serif;color:#171513;cursor:pointer"><span style="display:block;position:relative;height:200px;border-radius:16px;overflow:hidden;box-shadow:{{ f.cincin }}"><dc-import name="Foto" scene="{{ f.scene }}" src="{{ f.src }}" hint-size="100%,100%"></dc-import></span><span style="display:flex;justify-content:space-between;gap:8px;margin-top:12px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.judul }}</span><span style="flex:none;color:#A33F0B">{{ f.status }}</span></span></button></sc-for></div>
+</sc-if>
+<sc-if value="{{ tKal }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin:0;font-size:30px;line-height:1.15;letter-spacing:-.5px">Google Calendar</h1>
+<div><sc-for list="{{ kalender }}" as="k" hint-placeholder-count="2"><label style="display:flex;align-items:center;gap:16px;min-height:72px;border-bottom:2px solid #ECEAE7;font-size:20px;font-weight:600;cursor:pointer"><span style="width:20px;height:20px;border-radius:50%;background:{{ k.warna }}"></span><span style="flex:1">{{ k.nama }}</span><input type="checkbox" checked="{{ k.aktif }}" onChange="{{ k.balik }}" style="width:28px;height:28px;accent-color:#0B5C94"></label></sc-for></div>
+<div style="background:#E3F1FC;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:6px"><div style="font-size:20px;font-weight:700">Tambah acara di Google Calendar seperti biasa</div><div>Acara baru ikut muncul di TV. Centang di atas untuk memilih kalender yang ditampilkan.</div></div>
+<div><div style="font-size:17px;font-weight:600;margin-bottom:6px">Yang akan datang</div><sc-for list="{{ acara }}" as="a" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:16px;min-height:58px;border-bottom:2px solid #ECEAE7;font-size:19px"><span style="flex:none;width:14px;height:14px;border-radius:50%;background:{{ a.warna }}"></span><span style="flex:none;width:210px;color:#5F5850">{{ a.waktu }}</span><span style="min-width:0;font-weight:600">{{ a.judul }}</span></div></sc-for></div>
+</sc-if>
+</div>
+<div style="flex:none;border-top:2px solid #ECEAE7;padding:12px 24px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><button type="button" onClick="{{ nav.tugas.pilih }}" aria-pressed="{{ nav.tugas.aktif }}" style="min-height:84px;border:0;background:{{ nav.tugas.latar }};color:{{ nav.tugas.tinta }};border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-4M4 14l2 2 3-4M12.500 6.500H21M12.500 14.500H21M5 21h16"></path></svg>Tugas</button><button type="button" onClick="{{ nav.ingat.pilih }}" aria-pressed="{{ nav.ingat.aktif }}" style="min-height:84px;border:0;background:{{ nav.ingat.latar }};color:{{ nav.ingat.tinta }};border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9"></path><path d="M10 20.500a2.200 2.200 0 0 0 4 0"></path></svg>Pengingat</button><button type="button" onClick="{{ nav.foto.pilih }}" aria-pressed="{{ nav.foto.aktif }}" style="min-height:84px;border:0;background:{{ nav.foto.latar }};color:{{ nav.foto.tinta }};border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M4 18l5-4 3 2 4-5 5 6"></path></svg>Foto</button><button type="button" onClick="{{ nav.kal.pilih }}" aria-pressed="{{ nav.kal.aktif }}" style="min-height:84px;border:0;background:{{ nav.kal.latar }};color:{{ nav.kal.tinta }};border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Kalender</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 800, "height": 1180}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const AWAL = {
+view: 'beranda', gaya: 'penuh', foto: 0, muncul: null,
+kalender: [{ id: 'keluarga', nama: 'Keluarga', warna: '#8CCBFF', aktif: true }, { id: 'kerja', nama: 'Kerja', warna: '#FFB27F', aktif: true }],
+tugas: [{ id: 1, judul: 'Kirim laporan akhir tahun', selesai: false }, { id: 2, judul: 'Bayar tagihan listrik', selesai: false }, { id: 3, judul: 'Beli buah untuk malam ini', selesai: false }, { id: 4, judul: 'Balas email vendor', selesai: true }],
+pengingat: [{ id: 1, jam: '15.45', judul: 'Siap-siap jemput Naya', ulang: 'Sekali', aktif: true }, { id: 2, jam: '21.00', judul: 'Kunci pintu dan pagar', ulang: 'Setiap hari', aktif: true }, { id: 3, jam: '06.30', judul: 'Siapkan bekal sekolah', ulang: 'Senin sampai Jumat', aktif: true }],
+fotoList: [{ id: 'a', scene: 'pantai', src: '', judul: 'Liburan di pantai' }, { id: 'b', scene: 'sawah', src: '', judul: 'Pagi di rumah Eyang' }, { id: 'c', scene: 'kemah', src: '', judul: 'Berkemah di danau' }, { id: 'd', scene: 'layang', src: '', judul: 'Main layang-layang', tegak: true }]
+};
+const ACARA = [
+{ h: 0, jam: '10.00', judul: 'Presentasi klien', k: 'kerja' }, { h: 1, jam: '13.00', judul: 'Tinjau desain', k: 'kerja' }, { h: 2, jam: '09.00', judul: 'Rapat tim', k: 'kerja' }, { h: 2, jam: '18.30', judul: 'Arisan keluarga', k: 'keluarga' },
+{ h: 3, jam: '09.00', judul: 'Rapat tutup bulan', k: 'kerja' }, { h: 3, jam: '16.00', judul: 'Jemput Naya les renang', k: 'keluarga' }, { h: 3, jam: '19.30', judul: 'Makan malam keluarga', k: 'keluarga' },
+{ h: 4, jam: 'Seharian', judul: 'Tahun Baru', k: 'keluarga' }, { h: 4, jam: '10.00', judul: 'Ke rumah Eyang', k: 'keluarga' }, { h: 5, jam: '08.00', judul: 'Servis mobil', k: 'keluarga' }, { h: 6, jam: '07.00', judul: 'Jalan pagi bersama', k: 'keluarga' }
+];
+this.acara = ACARA;
+this.state = { data: AWAL, tab: props.tab || 'tugas', drafTugas: '', drafIngat: '', drafJam: '17:00', drafUlang: 'Sekali' };
+}
+simpan(ubah) {
+const data = { ...this.state.data, ...ubah };
+this.setState({ data });
+if (this.props.onSync) this.props.onSync(data);
+}
+componentDidUpdate(lama) {
+const p = this.props.remote;
+if (p && p !== lama.remote) this.tutup(p.jenis === 'tunda');
+}
+componentWillUnmount() { clearInterval(this.jam); }
+muncul(p) {
+clearInterval(this.jam);
+this.simpan({ muncul: { ...p, detik: 10 } });
+this.nada();
+this.jam = setInterval(() => {
+const m = this.state.data.muncul;
+if (!m) return clearInterval(this.jam);
+if (m.detik <= 1) this.tutup(false); else this.simpan({ muncul: { ...m, detik: m.detik - 1 } });
+}, 1000);
+}
+tutup(tunda) {
+clearInterval(this.jam);
+const d = this.state.data, m = d.muncul;
+if (!m) return;
+const tambah = (jam) => { const [h, n] = jam.split('.').map(Number), t = (h * 60 + n + 10) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + '.' + String(t % 60).padStart(2, '0'); };
+this.simpan({ muncul: null, pengingat: tunda ? d.pengingat.map((x) => (x.id === m.id ? { ...x, jam: tambah(x.jam) } : x)) : d.pengingat });
+}
+nada() {
+try {
+const K = window.AudioContext || window.webkitAudioContext, k = this.suara || (this.suara = new K());
+[[659, 0], [880, 0.16]].forEach(([hz, mulai]) => { const o = k.createOscillator(), g = k.createGain(), t = k.currentTime + mulai; o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(k.destination); o.start(t); o.stop(t + 0.5); });
+} catch (e) { this.suara = null; }
+}
+renderVals() {
+const s = this.state, d = s.data, tombol = (aktif) => ({ aktif, latar: aktif ? '#171513' : 'transparent', tinta: aktif ? '#FFFFFF' : '#171513' });
+const ganti = (kunci, id, isi) => this.simpan({ [kunci]: d[kunci].map((x) => (x.id === id ? { ...x, ...isi } : x)) });
+const seg = (kunci, opsi) => opsi.map(([id, nama]) => ({ nama, ...tombol(d[kunci] === id), pilih: () => this.simpan(kunci === 'gaya' ? { gaya: id, view: 'bingkai', muncul: null } : { view: id, muncul: null }) }));
+const nav = {};
+['tugas', 'ingat', 'foto', 'kal'].forEach((id) => { const a = s.tab === id; nav[id] = { aktif: a, latar: a ? '#FFE4D1' : 'transparent', tinta: a ? '#7A2E07' : '#5F5850', pilih: () => this.setState({ tab: id }) }; });
+const warna = {}; d.kalender.forEach((k) => { if (k.aktif) warna[k.id] = k.warna; });
+const hari = { 3: 'Hari ini', 4: 'Besok', 5: 'Sabtu, 2 Jan', 6: 'Minggu, 3 Jan' };
+return {
+nav, tTugas: s.tab === 'tugas', tIngat: s.tab === 'ingat', tFoto: s.tab === 'foto', tKal: s.tab === 'kal',
+tampil: seg('view', [['beranda', 'Dasbor'], ['minggu', 'Minggu ini'], ['bingkai', 'Bingkai foto']]),
+gaya: seg('gaya', [['penuh', 'Layar penuh'], ['bingkai', 'Bingkai kayu'], ['kolase', 'Kolase']]),
+drafTugas: s.drafTugas, drafIngat: s.drafIngat, drafJam: s.drafJam, drafUlang: s.drafUlang,
+ubahTugas: (e) => this.setState({ drafTugas: e.target.value }), ubahIngat: (e) => this.setState({ drafIngat: e.target.value }), ubahJam: (e) => this.setState({ drafJam: e.target.value }), ubahUlang: (e) => this.setState({ drafUlang: e.target.value }),
+tambahTugas: (e) => { e.preventDefault(); const judul = s.drafTugas.trim(); if (!judul) return; this.simpan({ tugas: [{ id: Date.now(), judul, selesai: false }, ...d.tugas], view: 'beranda', muncul: null }); this.setState({ drafTugas: '' }); },
+tambahIngat: (e) => { e.preventDefault(); const judul = s.drafIngat.trim(); if (!judul || !s.drafJam) return; this.simpan({ pengingat: [...d.pengingat, { id: Date.now(), judul, jam: s.drafJam.replace(':', '.'), ulang: s.drafUlang, aktif: true }], view: 'beranda', muncul: null }); this.setState({ drafIngat: '' }); },
+tambahFoto: async (e) => { const pilih = Array.from(e.target.files || []).filter((x) => x.type.startsWith('image/')); e.target.value = ''; const ukur = (src) => new Promise((ok) => { const g = new Image(); g.onload = () => ok(g.naturalHeight > g.naturalWidth); g.onerror = () => ok(false); g.src = src; }); const baru = await Promise.all(pilih.map(async (x, i) => { const src = URL.createObjectURL(x); return { id: Date.now() + '-' + i, scene: '', src, judul: 'Foto keluarga', tegak: await ukur(src) }; })); if (baru.length) this.simpan({ fotoList: [...baru, ...this.state.data.fotoList], foto: 0, view: 'bingkai', muncul: null }); },
+tugas: d.tugas.map((t) => ({ ...t, warna: t.selesai ? '#5F5850' : '#171513', coret: t.selesai ? 'line-through' : 'none', balik: () => ganti('tugas', t.id, { selesai: !t.selesai }), hapus: () => this.simpan({ tugas: d.tugas.filter((x) => x.id !== t.id) }) })),
+pengingat: d.pengingat.map((p) => { const buka = d.muncul && d.muncul.id === p.id; return { ...p, warna: p.aktif ? '#171513' : '#6B645C', label: buka ? 'Tutup di TV' : 'Coba di TV', coba: () => (buka ? this.tutup(false) : this.muncul(p)), balik: () => ganti('pengingat', p.id, { aktif: !p.aktif }) }; }),
+foto: d.fotoList.map((f, i) => ({ ...f, aktif: i === d.foto, status: i === d.foto ? 'Di TV' : '', cincin: i === d.foto ? '0 0 0 5px #FF8A3D' : 'none', pilih: () => this.simpan({ foto: i, view: 'bingkai', muncul: null }) })),
+kalender: d.kalender.map((k) => ({ ...k, balik: () => ganti('kalender', k.id, { aktif: !k.aktif }) })),
+acara: this.acara.filter((a) => a.h >= 3 && a.jam !== '09.00' && warna[a.k]).map((a) => ({ judul: a.judul, warna: warna[a.k], waktu: hari[a.h] + (a.jam === 'Seharian' ? '' : ', ' + a.jam) }))
+};
+}
+}
+</script>
+</body>
+</html>

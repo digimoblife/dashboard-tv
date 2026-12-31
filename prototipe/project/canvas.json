@@ -1,0 +1,150 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-31T01:44:17Z"
+ },
+ "title": "Prototipe Dasbor TV keluarga",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1840,
+   "h": 1020,
+   "title": "Coba: tablet dan TV",
+   "is_interactive": true
+  },
+  "LayarTV.dc.html": {
+   "x": 0,
+   "y": 1440,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: dasbor"
+  },
+  "TV-Pengingat.dc.html": {
+   "x": 1360,
+   "y": 1440,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: pengingat muncul"
+  },
+  "TV-Minggu.dc.html": {
+   "x": 2720,
+   "y": 1440,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: kalender minggu"
+  },
+  "TV-Bingkai.dc.html": {
+   "x": 0,
+   "y": 2280,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: bingkai foto"
+  },
+  "TV-Kolase.dc.html": {
+   "x": 1360,
+   "y": 2280,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: kolase foto"
+  },
+  "TV-Sambungkan.dc.html": {
+   "x": 2720,
+   "y": 2280,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: hubungkan tablet"
+  },
+  "Tablet.dc.html": {
+   "x": 0,
+   "y": 3420,
+   "w": 800,
+   "h": 1180,
+   "title": "Tablet: tugas",
+   "is_interactive": true
+  },
+  "Tablet-Pengingat.dc.html": {
+   "x": 880,
+   "y": 3420,
+   "w": 800,
+   "h": 1180,
+   "title": "Tablet: pengingat",
+   "is_interactive": true
+  },
+  "Tablet-Foto.dc.html": {
+   "x": 1760,
+   "y": 3420,
+   "w": 800,
+   "h": 1180,
+   "title": "Tablet: foto",
+   "is_interactive": true
+  },
+  "Tablet-Kalender.dc.html": {
+   "x": 2640,
+   "y": 3420,
+   "w": 800,
+   "h": 1180,
+   "title": "Tablet: kalender",
+   "is_interactive": true
+  },
+  "Foto.dc.html": {
+   "x": 1920,
+   "y": 300,
+   "w": 1280,
+   "h": 720,
+   "title": "Contoh foto"
+  },
+  "TV-FotoTegak.dc.html": {
+   "x": 4080,
+   "y": 1440,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: dasbor, foto tegak"
+  },
+  "TV-Penuh.dc.html": {
+   "x": 4080,
+   "y": 2280,
+   "w": 1280,
+   "h": 720,
+   "title": "TV: layar penuh, foto tegak"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LayarTV.dc.html",
+  "TV-Pengingat.dc.html",
+  "TV-Minggu.dc.html",
+  "TV-Bingkai.dc.html",
+  "TV-Kolase.dc.html",
+  "TV-Sambungkan.dc.html",
+  "Tablet.dc.html",
+  "Tablet-Pengingat.dc.html",
+  "Tablet-Foto.dc.html",
+  "Tablet-Kalender.dc.html",
+  "Foto.dc.html",
+  "TV-FotoTegak.dc.html",
+  "TV-Penuh.dc.html"
+ ],
+ "notes": {
+  "n1": {
+   "x": 0,
+   "y": 1180,
+   "text": "Layar TV",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "n2": {
+   "x": 0,
+   "y": 3160,
+   "text": "Aplikasi tablet",
+   "kind": "title1",
+   "maxW": 3440
+  }
+ },
+ "designSystems": []
+}

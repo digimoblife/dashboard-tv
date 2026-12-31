@@ -1,0 +1,8 @@
+<resources>
+    <string name="nama">Dasbor</string>
+    <string name="nama_bingkai">Bingkai foto keluarga</string>
+    <style name="Layar" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/tinta</item>
+    </style>
+    <color name="tinta">#171513</color>
+</resources>

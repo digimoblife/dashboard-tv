@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Isi di tablet, muncul di TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="position:relative;width:1840px;height:1020px;overflow:hidden;background:#2F5557;color:#FFFFFF;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:#8C5A3B"></div>
+<div style="position:absolute;left:0;right:0;bottom:120px;height:14px;background:#F1E9E0"></div>
+<div style="position:absolute;left:60px;top:44px;width:1050px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px"><h1 style="margin:0;font-size:44px;line-height:1.1;letter-spacing:-1px">Isi di tablet, muncul di TV</h1><div style="max-width:470px;font-size:20px;line-height:1.4">Coba tambah tugas, pilih foto, atau tekan &ldquo;Coba di TV&rdquo; pada pengingat.</div></div>
+<div style="position:absolute;left:44px;top:134px;width:1056px;height:597px;border:14px solid #0E0C0B;border-radius:12px;background:#0E0C0B;box-shadow:0 26px 40px rgba(10,25,26,.45);overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.825);transform-origin:0 0"><dc-import name="LayarTV" data="{{ data }}" on-remote="{{ tekan }}" hint-size="1280px,720px"></dc-import></div></div>
+<div style="position:absolute;left:120px;top:812px;width:904px;height:128px;background:#C98A5B;border-radius:10px 10px 0 0"></div>
+<div style="position:absolute;left:104px;top:800px;width:936px;height:20px;background:#E0A878;border-radius:6px"></div>
+<div style="position:absolute;left:570px;top:832px;width:4px;height:108px;background:#9C6540"></div>
+<div style="position:absolute;left:380px;top:759px;width:384px;height:41px;background:#0E0C0B;clip-path:polygon(38% 0,62% 0,64% 72%,100% 80%,100% 100%,0 100%,0 80%,36% 72%)"></div>
+<div style="position:absolute;left:1168px;top:36px;width:616px;height:908px;border:16px solid #0E0C0B;border-radius:36px;background:#0E0C0B;box-shadow:0 30px 50px rgba(10,25,26,.5);overflow:hidden"><div style="width:800px;height:1180px;transform:scale(.77);transform-origin:0 0"><dc-import name="Tablet" on-sync="{{ sinkron }}" remote="{{ remote }}" hint-size="800px,1180px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1840, "height": 1020}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { data: null, remote: null }; this.tekan = (jenis) => this.setState({ remote: { jenis } }); this.sinkron = (data) => this.setState({ data }); }
+renderVals() { return { data: this.state.data, sinkron: this.sinkron, tekan: this.tekan, remote: this.state.remote }; }
+}
+</script>
+</body>
+</html>

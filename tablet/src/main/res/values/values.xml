@@ -1,0 +1,16 @@
+<resources>
+    <string name="nama">Dasbor</string>
+    <color name="tinta">#171513</color>
+    <color name="oranye">#FF8A3D</color>
+    <color name="biru">#0B5C94</color>
+    <style name="Aplikasi" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/biru</item>
+        <item name="android:colorPrimary">@color/oranye</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@color/oranye</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">true</item>
+        <item name="android:forceDarkAllowed" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item>
+    </style>
+</resources>
