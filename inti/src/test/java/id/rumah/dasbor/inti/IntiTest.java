@@ -198,6 +198,25 @@ public class IntiTest {
         assertArrayEquals("terlalu lebar: kiri kanan sama", new int[]{64, 0, 1216, 720}, Album.potong(1280, 720, 768, 480));
     }
 
+    @Test public void acaraBerikutnya() {
+        LocalDate hari = LocalDate.of(2026, 12, 31); long h = Kalender.awal(hari, WIB), J = 3600000, M = 60000;
+        Kalender.Acara cuti = new Kalender.Acara(h - 24 * J, h + 72 * J, true, "cuti", 0), rapat = new Kalender.Acara(h + 9 * J, h + 17 * J, false, "rapat", 0), makan = new Kalender.Acara(h + 19 * J, h + 21 * J, false, "makan", 0),
+                libur = new Kalender.Acara(h + 24 * J, h + 48 * J, true, "libur", 0), les = new Kalender.Acara(h + 39 * J, h + 40 * J, false, "les", 0), jauh = new Kalender.Acara(h + 9 * 24 * J, h + 10 * 24 * J, true, "jauh", 0);
+        List<Kalender.Acara> l = Arrays.asList(jauh, les, cuti, makan, libur, rapat);
+        Kalender.Berikutnya b = Kalender.berikutnya(l, h + 16 * J + 45 * M, WIB); assertEquals("yang sedang berlangsung dan seharian dilewati", "makan", b.acara.judul); assertEquals("2 jam 15 menit lagi", b.sisa()); assertEquals(0, b.hariLagi);
+        assertEquals("2 jam lagi", Kalender.berikutnya(l, h + 17 * J, WIB).sisa()); assertEquals("1 menit lagi", Kalender.berikutnya(l, h + 19 * J - 500, WIB).sisa());
+        b = Kalender.berikutnya(l, h + 19 * J, WIB); assertEquals("cuti yang berlanjut bukan acara berikutnya", "libur", b.acara.judul); assertEquals(1, b.hariLagi); assertEquals(hari.plusDays(1), b.hari);
+        assertNull("lebih dari sepekan", Kalender.berikutnya(Arrays.asList(jauh, cuti), h + 12 * J, WIB)); assertNull(Kalender.berikutnya(Collections.emptyList(), h, WIB));
+        for (String t : new String[]{"18:00", "23:59", "00:00", "05:59"}) assertTrue(t, Kalender.malam(LocalTime.parse(t))); for (String t : new String[]{"06:00", "12:00", "17:59"}) assertFalse(t, Kalender.malam(LocalTime.parse(t)));
+    }
+
+    @Test public void fotoYangDitempel() throws Exception {
+        JSONObject tegak = new JSONObject("{id:t,lebar:720,tinggi:960}"), tegak2 = new JSONObject("{id:u,lebar:720,tinggi:960}"), lebar = new JSONObject("{id:l,lebar:1280,tinggi:853}");
+        assertEquals("foto tegak mencari teman lebar", Arrays.asList(tegak, lebar), Album.tempel(Arrays.asList(tegak, tegak2, lebar))); assertEquals("tanpa foto lebar", Arrays.asList(tegak, tegak2), Album.tempel(Arrays.asList(tegak, tegak2)));
+        assertEquals("foto lebar ditemani foto berikutnya", Arrays.asList(lebar, tegak), Album.tempel(Arrays.asList(lebar, tegak, tegak2))); assertEquals(1, Album.tempel(Collections.singletonList(lebar)).size()); assertTrue(Album.tempel(new ArrayList<>()).isEmpty());
+        assertArrayEquals(new int[]{636, 424}, Album.pas(1280, 853, 636, 424)); assertArrayEquals(new int[]{636, 159}, Album.pas(1280, 320, 636, 424)); assertArrayEquals(new int[]{315, 420}, Album.pas(720, 960, 636, 420)); assertFalse(Album.berdiri(960, 960)); assertTrue(Album.berdiri(720, 960));
+    }
+
     static final ZoneId WIB = ZoneId.of("Asia/Jakarta");
     static List<Ics.Event> ics(String isi, String dari, int hari) throws IOException {
         long a = LocalDate.parse(dari).atStartOfDay(WIB).toInstant().toEpochMilli();

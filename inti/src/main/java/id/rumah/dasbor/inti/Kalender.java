@@ -44,6 +44,25 @@ public final class Kalender {
         h.sort(Comparator.comparing((Acara a) -> !a.seharian).thenComparing(a -> a.mulai).thenComparing(a -> a.judul)); return h;
     }
 
+    /** Acara terdekat yang belum mulai, untuk ditonjolkan di layar utama. */
+    public static final class Berikutnya {
+        public final Acara acara; public final LocalDate hari; /** Hari dari sekarang, dan menit dari sekarang (dibulatkan ke atas). */ public final int hariLagi; public final long menitLagi;
+        Berikutnya(Acara a, LocalDate hari, int hariLagi, long kini) { acara = a; this.hari = hari; this.hariLagi = hariLagi; menitLagi = (a.mulai - kini + 59999) / 60000; }
+
+        /** Misalnya "2 jam 15 menit lagi"; hanya berarti untuk acara hari ini. */
+        public String sisa() { long j = menitLagi / 60, m = menitLagi % 60; return (j > 0 ? j + " jam " : "") + (m > 0 ? m + " menit " : "") + "lagi"; }
+    }
+
+    /** Hari ini hanya acara berjam yang belum mulai; setelah itu acara pertama di hari-hari berikutnya. Null bila sepekan ke depan kosong. */
+    public static Berikutnya berikutnya(List<Acara> l, long kini, ZoneId z) {
+        LocalDate hariIni = Instant.ofEpochMilli(kini).atZone(z).toLocalDate();
+        for (int i = 0; i < 8; i++) { LocalDate d = hariIni.plusDays(i); long awal = awal(d, z); for (Acara a : pada(l, d, z)) if (i == 0 ? !a.seharian && a.mulai > kini : a.mulai >= awal) return new Berikutnya(a, d, i, kini); }
+        return null;
+    }
+
+    /** Pukul 18.00 sampai 06.00 layar TV memakai warna malam. */
+    public static boolean malam(LocalTime t) { return t.getHour() >= 18 || t.getHour() < 6; }
+
     /** Membersihkan alamat hasil tempel; null bila jelas bukan alamat iCal. */
     public static String rapikan(String t) {
         t = t.trim().replaceAll("^[<\"']+|[>\"']+$", ""); if (t.toLowerCase(Locale.ROOT).startsWith("webcal://")) t = "https" + t.substring(6);

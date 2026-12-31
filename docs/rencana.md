@@ -8,10 +8,15 @@ Prototipe desain: https://claude.ai/artifact/JyATL8LiRfsLo5DEiWrku5
 | 2 | Foto keluarga, gaya bingkai (penuh, bingkai kayu, kolase), screensaver | Selesai, foto asli sudah tampil di TV (memori 45 sampai 48 MB). Pergantian foto dan kolase dengan foto asli belum diukur; screensaver belum diaktifkan di TV |
 | 3 | Google Calendar lewat alamat rahasia iCal, tampilan Minggu ini | Selesai, kalender sudah tampil di TV |
 | 4 | Pengingat, juga di atas aplikasi lain, lalu uji memori dan kelancaran | Lolos di emulator. Di TV asli, pengingat contoh tampil di atas YouTube (memori 36 MB). Pengingat sungguhan yang dipicu alarm TV belum terlihat hasilnya |
+| 5 | Tampilan album terang untuk layar utama dan Minggu ini, versi siang dan malam | Selesai, versi siang sudah tampil di TV. Versi malam, foto tegak, dan Minggu ini baru diperiksa di emulator |
 
 ## Keputusan
 
-- **Foto lebar memenuhi layar.** Foto dipotong hanya bila yang hilang paling banyak 35 persen, dan bagian atas dipotong lebih sedikit supaya kepala tidak hilang. Foto tegak dan panorama tetap utuh dengan tepi buram (atau kertas putih pada bingkai kayu). Area foto di layar utama 768 x 480.
+- **Layar utama bergaya album terang.** Foto tampil utuh seperti cetakan yang sedikit miring, dengan keterangan di kakinya dan foto berikutnya di belakang. Foto tegak ditemani foto lebar terdekat (`Album.tempel`). Konsekuensinya, foto lebih kecil daripada saat memenuhi bidang.
+- **Warna siang dan malam** (`Suasana`) berganti sendiri pukul 18.00 dan 06.00 WIB, untuk layar utama dan Minggu ini. Bingkai foto tidak ikut berubah.
+- **Kartu "Berikutnya"** menonjolkan acara berjam terdekat yang belum mulai hari ini; kalau sudah tidak ada, acara pertama di hari berikutnya (`Kalender.berikutnya`). Acara itu tidak diulang di agenda.
+- **Pada Bingkai foto, foto lebar memenuhi layar.** Foto dipotong hanya bila yang hilang paling banyak 35 persen, dan bagian atas dipotong lebih sedikit supaya kepala tidak hilang. Foto tegak dan panorama tetap utuh dengan tepi buram (atau kertas putih pada bingkai kayu).
+- **Kelancaran di TV asli:** saat foto memudar, sekitar 55 gambar per detik; memori 54 sampai 58 MB. Menyimpan foto sebagai bitmap `HARDWARE` atau merekam kartu ke `RenderNode` pernah dicoba dan tidak membuatnya lebih lancar.
 - **Foto berganti tiap menit**, dimulai dari yang dipilih di tablet. Memilih gaya atau foto di tablet langsung mengganti layar TV ke Bingkai foto.
 - **Foto disalin dalam ukuran layar TV** (paling besar 1280 x 960), paling banyak 300. Foto asli di galeri tidak disentuh, dan aplikasi hanya melihat foto yang dipilih.
 - **Pengingat di TV** menutup sendiri setelah 10 detik dengan satu nada pendek, bukan alarm. OK berarti selesai, Kembali menunda 10 menit; keduanya tidak wajib.

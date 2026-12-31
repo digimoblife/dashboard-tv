@@ -15,9 +15,10 @@ Dibuat dan dicoba pada TV TCL C06 (Android 11, 1280 x 720) dan Xiaomi Pad 6 (And
 
 | Fitur | Keterangan |
 |---|---|
-| Dasbor | Foto, jam, pengingat berikutnya, agenda, dan tugas dalam satu layar |
+| Dasbor | Foto, jam, acara berikutnya, agenda, tugas, dan pengingat dalam satu layar |
 | Minggu ini | Acara sepekan dari Google Calendar |
 | Bingkai foto | Tiga gaya: layar penuh, bingkai kayu, dan kolase. Foto berganti tiap menit |
+| Siang dan malam | Dasbor dan Minggu ini berwarna krem di siang hari, dan menjadi gelap sendiri pukul 18.00 sampai 06.00 WIB |
 | Pengingat | Muncul 10 detik dengan satu nada pendek, lalu menutup sendiri. Juga tampil di atas aplikasi lain, misalnya YouTube |
 | Screensaver | Bingkai foto keluarga bisa dipakai sebagai screensaver TV |
 
@@ -153,7 +154,7 @@ Pengingat **baru** hanya sampai ke TV selama Dasbor terbuka di sana. Setelah ter
 2. Pilih gaya: **Layar penuh**, **Bingkai kayu**, atau **Kolase**.
 3. Ketuk sebuah foto untuk memberi keterangan, menampilkannya sekarang, atau menghapusnya dari Dasbor.
 
-Foto landscape dibuat memenuhi layar, jadi sebagian kecil tepinya bisa terpotong. Foto tegak dan panorama tampil utuh, kecuali di dalam kolase. Paling banyak 300 foto. Yang disalin adalah versi kecil seukuran layar TV; foto asli di galeri tidak berubah.
+Di **Dasbor**, foto selalu tampil utuh seperti foto cetak. Di **Bingkai foto**, foto landscape dibuat memenuhi layar, jadi sebagian kecil tepinya bisa terpotong; foto tegak dan panorama tampil utuh, kecuali di dalam kolase. Paling banyak 300 foto. Yang disalin adalah versi kecil seukuran layar TV; foto asli di galeri tidak berubah.
 
 ### Google Calendar
 

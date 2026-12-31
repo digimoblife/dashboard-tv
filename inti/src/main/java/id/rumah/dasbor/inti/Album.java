@@ -33,6 +33,22 @@ public final class Album {
 
     public static boolean tegak(JSONObject f) { return f.optInt("tinggi") > f.optInt("lebar"); }
 
+    /** Cukup tegak untuk ditempel berdiri, dengan foto lain di sampingnya. */
+    public static boolean berdiri(int lebar, int tinggi) { return tinggi >= lebar * 1.15f; }
+
+    /** Foto yang ditempel di layar utama: yang sedang tampil dan temannya. Foto tegak ditemani foto lebar terdekat bila ada. */
+    public static List<JSONObject> tempel(List<JSONObject> putar) {
+        if (putar.size() < 2) return putar;
+        JSONObject utama = putar.get(0), teman = putar.get(1);
+        if (berdiri(utama.optInt("lebar"), utama.optInt("tinggi"))) for (JSONObject f : putar.subList(1, putar.size())) if (!tegak(f)) { teman = f; break; }
+        return Arrays.asList(utama, teman);
+    }
+
+    /** Ukuran foto utuh terbesar yang muat di kotak: {lebar, tinggi}. */
+    public static int[] pas(int lebar, int tinggi, int maksLebar, int maksTinggi) {
+        float s = Math.min(maksLebar / (float) lebar, maksTinggi / (float) tinggi); return new int[]{Math.max(1, Math.round(lebar * s)), Math.max(1, Math.round(tinggi * s))};
+    }
+
     /** Kiri atas, kanan (utama foto tegak), kiri bawah. Bila foto kurang dari tiga, yang ada diulang. */
     public static List<JSONObject> kolase(List<JSONObject> putar) {
         if (putar.isEmpty()) return putar;

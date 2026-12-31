@@ -2,22 +2,24 @@ package id.rumah.dasbor.tv;
 
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.text.*;
 import id.rumah.dasbor.inti.Album;
 import java.io.File;
 import org.json.JSONObject;
 
-/** Menyusun foto menjadi satu gambar siap tampil, di utas belakang. Foto lebar memenuhi bidangnya; foto tegak dan panorama ditampilkan utuh. */
+/** Menyusun foto menjadi satu gambar siap tampil, di utas belakang. Di layar utama foto tampil utuh sebagai cetakan; pada bingkai, foto lebar memenuhi bidangnya. */
 final class Pelukis {
     private static final int KAYU = 0xFF6B432A, MAT = 0xFFF6F5F3, GELAP = 0xFF2B2724, TINTA = 0xFF171513;
-    private final Toko toko; private final Drawable fotoAwal;
+    private final Toko toko; private final Drawable fotoAwal; private final TextPaint tulisan = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Paint halus = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG), cat = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    Pelukis(Toko toko, Drawable fotoAwal) { this.toko = toko; this.fotoAwal = fotoAwal; }
+    Pelukis(Toko toko, Drawable fotoAwal, Typeface huruf) { this.toko = toko; this.fotoAwal = fotoAwal; tulisan.setTypeface(huruf); tulisan.setTextSize(22); tulisan.setColor(0xFF4A3A2C); }
 
     Bitmap lukis(Adegan a) {
-        Bitmap hasil = Bitmap.createBitmap(a.jenis.lebar, a.jenis.tinggi, Bitmap.Config.ARGB_8888); hasil.setDensity(Bitmap.DENSITY_NONE); Canvas k = new Canvas(hasil); k.drawColor(TINTA);
+        Bitmap hasil = Bitmap.createBitmap(a.jenis.lebar, a.jenis.tinggi, Bitmap.Config.ARGB_8888); hasil.setDensity(Bitmap.DENSITY_NONE); Canvas k = new Canvas(hasil); k.drawColor(a.bersuasana() ? a.suasana.latar : TINTA);
         switch (a.jenis) {
             case MINGGU: break;
+            case BERANDA: album(k, a); break;
             case KOLASE:
                 int batas = Album.tegak(a.foto.get(1)) ? 620 : 416; // tanpa foto tegak, bidang kanan dilebarkan
                 foto(k, a.foto.get(0), new Rect(12, 12, batas, 354)); foto(k, a.foto.get(1), new Rect(batas + 12, 12, 1268, 708)); foto(k, a.foto.get(2), new Rect(12, 366, batas, 708)); break;
@@ -36,9 +38,34 @@ final class Pelukis {
             default:
                 Rect r = new Rect(0, 0, a.jenis.lebar, a.jenis.tinggi);
                 if (a.foto.isEmpty()) awal(k, r); else foto(k, a.foto.get(0), r);
-                if (a.jenis == Adegan.Jenis.PENUH) gelapBawah(k, r, 240);
+                gelapBawah(k, r, 240);
         }
         return hasil;
+    }
+
+    // --- Layar utama: foto seperti cetakan yang ditempel di album
+
+    private static final int TEPI = 16, KAKI = 42;
+
+    private void album(Canvas k, Adegan a) {
+        Rect ruang = new Rect(0, 0, 636, 424); Bitmap b = a.foto.isEmpty() ? null : baca(a.foto.get(0), ruang), teman = a.foto.size() < 2 ? null : baca(a.foto.get(1), ruang); String judul = b == null ? "" : a.judul();
+        if (b != null && teman != null && Album.berdiri(b.getWidth(), b.getHeight())) {
+            int[] u = Album.pas(b.getWidth(), b.getHeight(), 420, 420); int lebar = u[0] + 2 * TEPI, tumpuk = 15; int[] v = Album.pas(teman.getWidth(), teman.getHeight(), Math.min(332, 716 - lebar + tumpuk - 2 * TEPI), 300); float x = 400 - (lebar + v[0] + 2 * TEPI - tumpuk) / 2f;
+            cetak(k, a.suasana, teman, a.foto.get(1).optString("judul"), x + lebar - tumpuk, 250 - (v[1] + TEPI + KAKI) / 2f, v, 3, false); cetak(k, a.suasana, b, judul, x, 30, u, -2, true);
+        } else {
+            int[] u = b == null ? new int[]{636, 424} : Album.pas(b.getWidth(), b.getHeight(), 636, 424); float x = 400 - u[0] / 2f - TEPI, y = 271 - (u[1] + TEPI + KAKI) / 2f;
+            if (teman != null) cetak(k, a.suasana, teman, "", x, y, u, 2.4f, false); cetak(k, a.suasana, b, judul, x, y, u, -1.4f, true);
+        }
+        if (b != null) b.recycle(); if (teman != null) teman.recycle();
+    }
+
+    /** Satu cetakan: tepi putih, foto, dan keterangan di kakinya. Tanpa foto, dipakai gambar bawaan. */
+    private void cetak(Canvas k, Suasana s, Bitmap b, String judul, float x, float y, int[] u, float miring, boolean depan) {
+        int l = u[0] + 2 * TEPI, t = u[1] + TEPI + KAKI; k.save(); k.translate(x, y); k.rotate(miring, l / 2f, t / 2f);
+        cat.setColor(s.cetak); cat.setShadowLayer(depan ? 24 : 10, 0, depan ? 10 : 3, depan ? 0x522A1608 : 0x292A1608); k.drawRoundRect(0, 0, l, t, 4, 4, cat); cat.clearShadowLayer(); Rect isi = new Rect(TEPI, TEPI, TEPI + u[0], TEPI + u[1]);
+        if (b == null) awal(k, isi); else { int[] p = Album.potong(b.getWidth(), b.getHeight(), u[0], u[1]); k.drawBitmap(b, new Rect(p[0], p[1], p[2], p[3]), isi, halus); }
+        k.drawText(TextUtils.ellipsize(judul, tulisan, u[0] - 4, TextUtils.TruncateAt.END).toString(), TEPI + 2, TEPI + u[1] + 29, tulisan);
+        if (s.gelap > 0) { cat.setColor(s.gelap << 24 | s.latar & 0xFFFFFF); if (depan) k.drawRect(isi, cat); else k.drawRoundRect(0, 0, l, t, 4, 4, cat); } k.restore();
     }
 
     /** Gambar bawaan 16:9, juga memenuhi bidangnya. */

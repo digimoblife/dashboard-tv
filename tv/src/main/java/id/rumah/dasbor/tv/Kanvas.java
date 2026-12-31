@@ -106,6 +106,16 @@ abstract class Kanvas extends View {
         k.drawPath(LONCENG, bidang); bidang.setStyle(Paint.Style.FILL); k.restore();
     }
 
+    /** Satu baris pada garis dasar y; yang terlalu panjang diringkas. */
+    final void tulis(Canvas k, String t, float x, float y, float ukuran, int berat, int warna, float lebar) { tulis(k, t, x, y, ukuran, berat, warna, 0, lebar, Paint.Align.LEFT); }
+    final void tulis(Canvas k, String t, float x, float y, float ukuran, int berat, int warna, float jarak, float lebar, Paint.Align rata) {
+        gaya(ukuran, berat, warna, jarak); cat.setTextAlign(rata); k.drawText(TextUtils.ellipsize(t, cat, lebar, TextUtils.TruncateAt.END).toString(), x, y, cat); cat.setTextAlign(Paint.Align.LEFT);
+    }
+
+    final float lebar(String t, float ukuran, int berat) { gaya(ukuran, berat, TINTA, 0); return cat.measureText(t); }
+
+    final Typeface huruf(int berat) { return huruf[berat]; }
+
     static String jam(ZonedDateTime t) { return String.format(Locale.ROOT, "%02d.%02d", t.getHour(), t.getMinute()); }
     static String jam(long ms) { return jam(Instant.ofEpochMilli(ms).atZone(ZONA)); }
 
