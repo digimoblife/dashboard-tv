@@ -56,14 +56,14 @@ final class Ui {
         return e;
     }
 
-    /** Pilihan berjajar; satu yang aktif. */
+    /** Pilihan berjajar; satu yang aktif. Yang namanya panjang mendapat tempat lebih lebar supaya tidak terpotong. */
     static final class Segmen extends LinearLayout {
         private final Button[] b; private int aktif = -2;
         Segmen(Context c, String[] nama, java.util.function.IntConsumer pilih) {
             super(c); setBackground(kotak(c, GARIS, 0, 16)); int q = dp(c, 3); setPadding(q, q, q, q); b = new Button[nama.length];
             for (int i = 0; i < nama.length; i++) {
                 int n = i; b[i] = gaya(new Button(c, null, 0, 0), 17, 600, TINTA); b[i].setText(nama[i]); b[i].setGravity(Gravity.CENTER); b[i].setSingleLine(true); b[i].setMinHeight(dp(c, 50)); b[i].setFocusable(true); b[i].setClickable(true);
-                b[i].setOnClickListener(v -> pilih.accept(n)); LayoutParams p = ukuran(0, SEPERLUNYA, 1, q); p.leftMargin = p.rightMargin = p.bottomMargin = q; addView(b[i], p);
+                b[i].setOnClickListener(v -> pilih.accept(n)); LayoutParams p = ukuran(0, SEPERLUNYA, b[i].getPaint().measureText(nama[i]) + dp(c, 40), q); p.leftMargin = p.rightMargin = p.bottomMargin = q; addView(b[i], p);
             }
             aktifkan(-1);
         }

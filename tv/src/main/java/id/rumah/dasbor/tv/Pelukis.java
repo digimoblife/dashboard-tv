@@ -18,7 +18,7 @@ final class Pelukis {
     Bitmap lukis(Adegan a) {
         Bitmap hasil = Bitmap.createBitmap(a.jenis.lebar, a.jenis.tinggi, Bitmap.Config.ARGB_8888); hasil.setDensity(Bitmap.DENSITY_NONE); Canvas k = new Canvas(hasil); k.drawColor(a.bersuasana() ? a.latar() : TINTA);
         switch (a.jenis) {
-            case MINGGU: break;
+            case MINGGU: case CCTV: break;
             case BERANDA: if (a.tema == Tema.SOBEK) sobek(k, a); else album(k, a); break;
             case KOLASE:
                 int batas = Album.tegak(a.foto.get(1)) ? 620 : 416; // tanpa foto tegak, bidang kanan dilebarkan

@@ -23,7 +23,7 @@ abstract class Kanvas extends View {
     final RectF kotak = new RectF();
     final Handler utama = new Handler(Looper.getMainLooper());
     final Toko toko;
-    private Pengingat.Butir popup; private long popupMulai; private final Runnable hitung = this::hitungMundur; private int tombolDitelan = -1;
+    private Pengingat.Butir popup; private long popupMulai; private final Runnable hitung = this::hitungMundur; /** Tombol yang sudah dipakai saat ditekan, jadi saat dilepas pun tidak diteruskan. */ int tombolDitelan = -1;
 
     Kanvas(Context c) {
         super(c); toko = Toko.dari(c);

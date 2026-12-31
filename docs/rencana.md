@@ -10,6 +10,7 @@ Prototipe desain: https://claude.ai/artifact/JyATL8LiRfsLo5DEiWrku5
 | 4 | Pengingat, juga di atas aplikasi lain, lalu uji memori dan kelancaran | Lolos di emulator. Di TV asli, pengingat contoh tampil di atas YouTube (memori 36 MB). Pengingat sungguhan yang dipicu alarm TV belum terlihat hasilnya |
 | 5 | Tampilan album terang untuk layar utama dan Minggu ini, versi siang dan malam | Selesai, versi siang sudah tampil di TV. Versi malam, foto tegak, dan Minggu ini baru diperiksa di emulator |
 | 6 | Pilihan tema di tablet, dan tema Kalender sobek untuk layar utama dan Minggu ini | Selesai. Terpasang di TV dan Xiaomi Pad 6; versi malam sudah tampil di TV dengan foto asli. Versi siang, foto tegak, dan data padat baru diperiksa di emulator |
+| 7 | Tombol remote untuk berpindah halaman, dan CCTV (Ruang Tamu, Kamar Bayi) | Terpasang di TV dan Xiaomi Pad 6. Tombol Kanan sudah dicoba di TV asli lewat adb; tombol lain dan CCTV lolos di emulator dengan kamera tiruan, dan pemutar videonya sudah diukur di TV asli. Kedua kamera asli sudah tampil di TV |
 
 ## Keputusan
 
@@ -37,6 +38,17 @@ Prototipe desain: https://claude.ai/artifact/JyATL8LiRfsLo5DEiWrku5
 - **Yang diambil** hanya dari awal pekan ini sampai 15 hari ke depan.
 - **CleanYourTV tetap menjadi layar utama TV.** Dasbor dibuka sebagai aplikasi atau screensaver.
 - **Tugas selesai** tampil dicoret di TV pada hari diselesaikan saja; di tablet tetap ada sampai dihapus.
+- **Halaman TV** (`Halaman`) berputar dengan Kanan dan Kiri: Dasbor, Minggu ini, Bingkai foto, CCTV. Kembali membuka Dasbor; dari Dasbor, Kembali keluar dari aplikasi. Selama pengingat tampil, tombol panah tidak melakukan apa-apa. Pilihannya disimpan di `atur.tampil` yang sama dengan tablet, jadi tablet ikut berubah saat menyinkronkan berikutnya (paling lama 20 detik).
+- **CCTV hanya untuk melihat langsung**, tanpa suara dan tanpa rekaman. TV menyambung langsung ke kamera, dan sambungannya ditutup begitu halamannya ditinggalkan.
+- **Kamar Bayi tidak pernah muncul sendiri.** CCTV selalu mulai dari Ruang Tamu. Permintaan yang lebih tua dari 5 menit, misalnya karena TV tadi mati, dibuka sebagai Ruang Tamu (`Cctv.basi`).
+- **CCTV kembali sendiri ke Dasbor** setelah 5 menit (bawaan), 30 menit, atau tidak sama sekali. Waktunya dihitung dari terakhir kali kamera dipilih, dari catatan waktu di data bersama, jadi TV dan tablet selalu sepakat.
+- **Yang dipakai video ringan** (`channel1`, 640 x 360). Yang jernih (2304 x 1296) melebihi batas chip video TV (1920 x 1088) dan gagal dibaca. Dengan pembaca perangkat lunak hanya 12 sampai 13 dari 15 gambar per detik, memakai lebih dari satu inti prosesor dan sekitar 55 MB memori tambahan.
+- **Video ringan di TV asli** (kamera tiruan, 15 gambar per detik): satu atau dua kamera sekaligus sama-sama tampil 15 per detik, dengan memori aplikasi 33 dan 41 MB. Gambar pertama muncul kurang dari satu detik. Diukur dengan `dumpsys SurfaceFlinger --latency` di layar uji sementara, jadi halaman CCTV yang sebenarnya memakai memori sedikit lebih banyak.
+- **Kamera asli di TV asli** (31 Desember 2026, malam). Ruang Tamu diukur 26 detik di halaman CCTV: 19,8 gambar per detik, tidak ada jeda di atas 126 ms, dan gambar pertama tampil sekitar satu detik setelah tombol ditekan. Kameranya mengirim 20 per detik, jadi praktis tidak ada yang terbuang. Memori aplikasi 45 MB (Dasbor sendiri 53 MB), prosesor sekitar 9% satu inti untuk aplikasi dan 7% untuk pembaca video. Kamar Bayi hanya sekitar 11 per detik, sama saja saat sendirian atau berdua, jadi batasnya di kamera, bukan di TV. Angka Kamar Bayi dari penayangan singkat (paling lama 5 detik) di catatan `dumpsys media.metrics`; memori saat dua kamera asli tampil belum diukur.
+- **Pemutar video ditulis sendiri** (`Rtsp` di `inti/`, `Kamera` di TV) supaya tanpa pustaka tambahan. Semua lewat satu sambungan TCP.
+- **Kalau kamera tidak hidup, videonya ditutup tulisan**, supaya gambar lama tidak dikira masih berjalan. TV mencoba menyambung lagi tiap 3 detik, atau tiap 60 detik kalau kata sandinya ditolak.
+- **Kata sandi kamera** diketik di tablet dan disimpan hanya di penyimpanan aplikasi tablet dan TV, seperti alamat iCal. Isian yang ditolak kedua kamera tidak disimpan.
+- **Alamat kamera** tertulis di `Cctv.Kamera`. Kalau router memberi alamat lain, ubah di sana atau tetapkan alamatnya di router. Nilai `atur.alamatTamu` dan `atur.alamatBayi` menggantikannya, dipakai saat menguji.
 - **Batas memori** aplikasi TV: di bawah 80 MB.
 
 ## Cara kedua aplikasi berhubungan

@@ -10,23 +10,23 @@ import android.os.*;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
-import id.rumah.dasbor.inti.Data;
+import id.rumah.dasbor.inti.Halaman;
 import java.util.*;
 import java.util.concurrent.*;
 
 /** Kerangka aplikasi tablet: status sambungan, pilihan layar TV, dan perpindahan halaman. */
 public final class MainActivity extends Activity {
     private static final long JEDA = 20000, JEDA_CARI = 60000;
-    private static final String[] TAMPIL = {"beranda", "minggu", "bingkai"}, NAMA_TAB = {"Tugas", "Pengingat", "Foto", "Kalender"};
-    private static final int[] IKON_TAB = {R.drawable.ikon_tugas, R.drawable.ikon_pengingat, R.drawable.ikon_foto, R.drawable.ikon_kalender};
+    private static final String[] NAMA_TAB = {"Tugas", "Pengingat", "Foto", "Kalender", "CCTV"};
+    private static final int[] IKON_TAB = {R.drawable.ikon_tugas, R.drawable.ikon_pengingat, R.drawable.ikon_foto, R.drawable.ikon_kalender, R.drawable.ikon_cctv};
     private final Handler utama = new Handler(Looper.getMainLooper());
     private final ExecutorService kerja = Executors.newSingleThreadExecutor();
     private final Runnable berkala = () -> sinkron(false);
-    private Toko toko; private HalamanTugas tugas; private HalamanPengingat pengingat; private HalamanFoto foto; private HalamanKalender kalender; private View[] isiTab; private FrameLayout halaman; private Segmen tampil; private TextView status; private Button tombolTv; private final Button[] nav = new Button[NAMA_TAB.length];
+    private Toko toko; private HalamanTugas tugas; private HalamanPengingat pengingat; private HalamanFoto foto; private HalamanKalender kalender; private HalamanCctv cctv; private View[] isiTab; private FrameLayout halaman; private Segmen tampil; private TextView status; private Button tombolTv; private final Button[] nav = new Button[NAMA_TAB.length];
     private boolean sibuk, ulang, terlihat; private long cariTerakhir; private int tab;
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); toko = Toko.dari(this); tugas = new HalamanTugas(this); pengingat = new HalamanPengingat(this); foto = new HalamanFoto(this); kalender = new HalamanKalender(this); isiTab = new View[]{tugas.tampilan, pengingat.tampilan, foto.tampilan, kalender.tampilan};
+        super.onCreate(b); toko = Toko.dari(this); tugas = new HalamanTugas(this); pengingat = new HalamanPengingat(this); foto = new HalamanFoto(this); kalender = new HalamanKalender(this); cctv = new HalamanCctv(this); isiTab = new View[]{tugas.tampilan, pengingat.tampilan, foto.tampilan, kalender.tampilan, cctv.tampilan};
         LinearLayout akar = tumpuk(this); akar.setBackgroundColor(PUTIH);
 
         LinearLayout isiKepala = tumpuk(this); isiKepala.setPadding(dp(this, 36), dp(this, 20), dp(this, 36), dp(this, 18));
@@ -38,7 +38,7 @@ public final class MainActivity extends Activity {
         });
         atas.addView(tombolTv, ukuran(SEPERLUNYA, SEPERLUNYA, 0, 0)); isiKepala.addView(atas);
         LinearLayout pilih = baris(this); TextView l = teks(this, "Yang tampil di TV", 17, 600, TINTA); l.setPadding(0, 0, dp(this, 20), 0); pilih.addView(l);
-        tampil = new Segmen(this, new String[]{"Dasbor", "Minggu ini", "Bingkai foto"}, i -> { toko.ubah(d -> Data.setAtur(d, "tampil", TAMPIL[i], System.currentTimeMillis())); berubah(); }); pilih.addView(tampil, ukuran(0, SEPERLUNYA, 1, 0));
+        tampil = new Segmen(this, Arrays.stream(Halaman.values()).map(h -> h.nama).toArray(String[]::new), i -> { toko.ubah(d -> Halaman.buka(d, Halaman.values()[i], System.currentTimeMillis())); berubah(); }); pilih.addView(tampil, ukuran(0, SEPERLUNYA, 1, 0));
         Button tema = tombol(this, "Tema", false); tema.setContentDescription("Tema layar TV"); tema.setOnClickListener(v -> PilihTema.buka(this)); LinearLayout.LayoutParams jarak = ukuran(SEPERLUNYA, SEPERLUNYA, 0, 0); jarak.leftMargin = dp(this, 12); pilih.addView(tema, jarak);
         isiKepala.addView(pilih, ukuran(LEBAR_PENUH, SEPERLUNYA, 0, dp(this, 14)));
         FrameLayout kepala = new FrameLayout(this); kepala.setBackgroundColor(ORANYE); kepala.addView(tengah(this, isiKepala)); akar.addView(kepala, ukuran(LEBAR_PENUH, SEPERLUNYA, 0, 0));
@@ -58,7 +58,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onResume() { super.onResume(); terlihat = true; Sinkron.kabar = (ke, dari) -> utama.post(() -> { if (terlihat) { status.setText("Mengirim foto " + ke + " dari " + dari + "…"); gambar(); } }); gambar(); if (isiTab[tab] == kalender.tampilan) kalender.segarkan(); sinkron(true); }
     @Override protected void onPause() { terlihat = false; Sinkron.kabar = (ke, dari) -> { }; utama.removeCallbacks(berkala); super.onPause(); }
-    @Override protected void onDestroy() { kerja.shutdown(); foto.tutup(); kalender.tutup(); super.onDestroy(); }
+    @Override protected void onDestroy() { kerja.shutdown(); foto.tutup(); kalender.tutup(); cctv.tutup(); super.onDestroy(); }
     @Override protected void onActivityResult(int kode, int hasil, Intent d) { super.onActivityResult(kode, hasil, d); if (kode == HalamanFoto.PILIH && hasil == RESULT_OK && d != null) foto.terpilih(d); }
 
     private void buka(int n) {
@@ -71,7 +71,7 @@ public final class MainActivity extends Activity {
     /** Dipanggil setelah isi diubah di tablet. */
     void berubah() { gambar(); sinkron(false); }
 
-    private void gambar() { tugas.gambar(); pengingat.gambar(); foto.gambar(); kalender.gambar(); tampil.aktifkan(Arrays.asList(TAMPIL).indexOf(Data.atur(toko.data(), "tampil", "beranda"))); }
+    private void gambar() { tugas.gambar(); pengingat.gambar(); foto.gambar(); kalender.gambar(); cctv.gambar(); tampil.aktifkan(Halaman.dari(toko.data(), System.currentTimeMillis()).ordinal()); }
 
     private void sinkron(boolean cari) {
         utama.removeCallbacks(berkala);

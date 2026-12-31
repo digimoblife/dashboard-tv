@@ -3,6 +3,8 @@ package id.rumah.dasbor.inti;
 import static org.junit.Assert.*;
 
 import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -245,5 +247,97 @@ public class IntiTest {
         String pindah = e("SUMMARY:Tim", "DTSTART;TZID=Asia/Jakarta:20261203T090000", "RRULE:FREQ=WEEKLY") + e("SUMMARY:Tim pindah", "RECURRENCE-ID;TZID=Asia/Jakarta:20261231T090000", "DTSTART;TZID=Asia/Jakarta:20261231T130000");
         l = ics(pindah, "2026-12-31", 1); assertEquals(1, l.size()); assertEquals("2026-12-31T13:00", waktu(l.get(0)));
         try { Ics.parse(new StringReader("<html>"), WIB, 0, 1); fail(); } catch (IOException ok) { }
+    }
+
+    // --- Kamera: pelayan tiruan mengirim paket utuh, gabungan, dan pecahan, termasuk kepala tambahan dan penghitung waktu yang berputar.
+
+    private static final byte[] SPS_360 = Base64.getDecoder().decode("Z2QAHqzZQKAv+WEAAAMAAQAAAwAeDxYtlg=="), PPS = {0x68, (byte) 0xeb, (byte) 0xe3, (byte) 0xcb, 0x22, (byte) 0xc0};
+
+    private static void paket(OutputStream o, int kanal, int cap, boolean akhir, byte[] kepala, byte[] isi) throws IOException {
+        ByteArrayOutputStream b = new ByteArrayOutputStream(); DataOutputStream d = new DataOutputStream(b); d.writeByte('$'); d.writeByte(kanal); d.writeShort(12 + kepala.length + isi.length); d.writeByte(kepala.length > 0 ? 0x90 : 0x80); d.writeByte(96 | (akhir ? 128 : 0)); d.writeShort(1); d.writeInt(cap); d.writeInt(7); d.write(kepala); d.write(isi); o.write(b.toByteArray());
+    }
+
+    private static byte[] satukan(byte[]... l) { ByteArrayOutputStream b = new ByteArrayOutputStream(); for (byte[] x : l) b.write(x, 0, x.length); return b.toByteArray(); }
+
+    /** Melayani satu tamu; mengembalikan port-nya. Digest wajib untuk semua permintaan selain OPTIONS. */
+    private static ServerSocket kameraTiruan(String jalur, List<String> permintaan, boolean sprop) throws IOException {
+        ServerSocket ss = new ServerSocket(0, 5, InetAddress.getLoopbackAddress());
+        Thread t = new Thread(() -> {
+            while (!ss.isClosed()) try (Socket s = ss.accept()) {
+                BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8)); OutputStream o = s.getOutputStream(); String b;
+                while ((b = r.readLine()) != null) {
+                    if (b.isEmpty()) continue; String[] p = b.split(" "); String urut = "", bukti = ""; for (String h; !(h = r.readLine()).isEmpty(); ) { if (h.startsWith("CSeq:")) urut = h; if (h.startsWith("Authorization:")) bukti = h; } permintaan.add(p[0] + (bukti.isEmpty() ? "" : "+bukti"));
+                    String kode = "200 OK", kepala = "", isi = "";
+                    if (!bukti.contains("response=\"" + Rtsp.md5(Rtsp.md5("rumah:kamera:rahasia") + ":n1:" + Rtsp.md5(p[0] + ":" + p[1])) + "\"")) { kode = "401 Unauthorized"; kepala = "WWW-Authenticate: Basic realm=\"kamera\"\r\nWWW-Authenticate: Digest realm=\"kamera\", nonce=\"n1\"\r\n"; }
+                    else if (!p[1].contains(jalur)) kode = "404 Not Found";
+                    else if (p[0].equals("DESCRIBE")) isi = "v=0\r\nm=audio 0 RTP/AVP 8\r\na=control:suara\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n" + (sprop ? "a=fmtp:96 packetization-mode=1;sprop-parameter-sets=" + Base64.getEncoder().encodeToString(SPS_360) + "," + Base64.getEncoder().encodeToString(PPS) + "\r\n" : "") + "a=control:gambar\r\n";
+                    else if (p[0].equals("SETUP")) { kepala = "Session: 99;timeout=60\r\n"; if (!p[1].endsWith("/gambar")) kode = "400 Bad Request"; }
+                    o.write(("RTSP/1.0 " + kode + "\r\n" + urut + "\r\n" + kepala + (isi.isEmpty() ? "" : "Content-Length: " + isi.length() + "\r\n") + "\r\n" + isi).getBytes(StandardCharsets.UTF_8));
+                    if (!p[0].equals("PLAY")) continue;
+                    byte[] kosong = {}; int cap = -3000; paket(o, 0, cap - 6000, true, kosong, new byte[]{0x41, 1, 2}); // belum ada gambar kunci: harus diabaikan
+                    paket(o, 0, cap, false, kosong, satukan(new byte[]{24, 0, (byte) SPS_360.length}, SPS_360, new byte[]{0, (byte) PPS.length}, PPS)); paket(o, 1, 0, true, kosong, new byte[]{1, 2, 3});
+                    paket(o, 0, cap, false, new byte[]{0, 0, 0, 1, 9, 9, 9, 9}, new byte[]{0x7c, (byte) 0x85, 10, 11}); paket(o, 0, cap, false, kosong, new byte[]{0x7c, 0x05, 12}); paket(o, 0, cap, true, kosong, new byte[]{0x7c, 0x45, 13});
+                    o.write("RTSP/1.0 200 OK\r\nCSeq: 9\r\n\r\n".getBytes(StandardCharsets.UTF_8)); // jawaban di sela video
+                    paket(o, 0, cap + 6000, false, kosong, new byte[]{0x41, 21, 22}); paket(o, 0, cap + 12000, true, kosong, new byte[]{0x41, 31}); // yang pertama tanpa tanda akhir
+                    break;
+                }
+            } catch (IOException e) { if (ss.isClosed()) return; }
+        }); t.setDaemon(true); t.start(); return ss;
+    }
+
+    @Test public void videoKamera() throws Exception {
+        for (boolean sprop : new boolean[]{true, false}) {
+            List<String> permintaan = Collections.synchronizedList(new ArrayList<>()), hasil = new ArrayList<>(); String jalur = Rtsp.jalur("rumah", "rahasia"); assertEquals("/" + Rtsp.md5("rumahrahasia") + "/live/channel1", jalur);
+            try (ServerSocket ss = kameraTiruan(jalur, permintaan, sprop); Rtsp r = new Rtsp("127.0.0.1", ss.getLocalPort(), jalur, "rumah", "rahasia", 3000)) {
+                r.putar(new Rtsp.Penerima() {
+                    @Override public void siap(byte[] sps, byte[] pps) { assertArrayEquals(SPS_360, sps); assertArrayEquals(PPS, pps); hasil.add("siap"); }
+                    @Override public void gambar(byte[] isi, int n, long us, boolean kunci) { hasil.add(us + (kunci ? "K" : "") + Arrays.toString(Arrays.copyOfRange(isi, Math.max(0, n - 9), n))); }
+                }); fail("sambungan seharusnya putus");
+            } catch (EOFException putus) { }
+            assertEquals(Arrays.asList("siap", "0K[0, 0, 0, 1, 101, 10, 11, 12, 13]", "66666[0, 0, 0, 1, 65, 21, 22]", "133333[0, 0, 0, 1, 65, 31]"), hasil); assertEquals(Arrays.asList("DESCRIBE", "DESCRIBE+bukti", "SETUP+bukti", "PLAY+bukti"), permintaan);
+        }
+    }
+
+    @Test public void kameraMenolakAtauBukanKamera() throws Exception {
+        try (ServerSocket ss = kameraTiruan("/benar/", new ArrayList<>(), true)) {
+            for (String[] x : new String[][]{{"/salah/", "rahasia"}, {"/benar/", "keliru"}}) try { new Rtsp("127.0.0.1", ss.getLocalPort(), x[0], "rumah", x[1], 3000).close(); fail(); } catch (Rtsp.Ditolak benar) { }
+        }
+        try (ServerSocket ss = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            Thread t = new Thread(() -> { try (Socket s = ss.accept()) { s.getOutputStream().write("SSH-2.0-lain\r\n\r\n".getBytes(StandardCharsets.UTF_8)); s.getInputStream().read(); } catch (IOException e) { } }); t.start();
+            try { new Rtsp("127.0.0.1", ss.getLocalPort(), "/x", "a", "b", 3000).close(); fail(); } catch (Rtsp.Ditolak salah) { fail(); } catch (IOException benar) { }
+        }
+    }
+
+    @Test public void ukuranVideo() { assertArrayEquals(new int[]{640, 360}, Rtsp.ukuran(SPS_360)); }
+
+    // --- Halaman TV dan CCTV
+
+    private static final long KINI = 1_800_000_000_000L;
+
+    @Test public void halamanBerputarDanCctvMulaiDariRuangTamu() {
+        JSONObject d = new JSONObject(); assertEquals(Halaman.BERANDA, Halaman.dari(d, KINI)); Halaman h = Halaman.BERANDA; List<Halaman> l = new ArrayList<>(); for (int i = 0; i < 4; i++) l.add(h = h.geser(1));
+        assertEquals(Arrays.asList(Halaman.MINGGU, Halaman.BINGKAI, Halaman.CCTV, Halaman.BERANDA), l); assertEquals(Halaman.CCTV, Halaman.BERANDA.geser(-1));
+        d = Cctv.buka(d, Cctv.Pilihan.BAYI, KINI); assertEquals(Cctv.Pilihan.BAYI, Cctv.Pilihan.dari(d)); d = Halaman.buka(d, Halaman.MINGGU, KINI + 1); assertEquals(Halaman.MINGGU, Halaman.dari(d, KINI + 1));
+        d = Halaman.buka(d, Halaman.CCTV, KINI + 2); assertEquals(Halaman.CCTV, Halaman.dari(d, KINI + 2)); assertEquals(Cctv.Pilihan.TAMU, Cctv.Pilihan.dari(d));
+        List<Cctv.Pilihan> k = new ArrayList<>(); for (int i = 0; i < 3; i++) k.add(Cctv.Pilihan.dari(d = Cctv.geser(d, 1, KINI + 3 + i))); assertEquals(Arrays.asList(Cctv.Pilihan.BAYI, Cctv.Pilihan.DUA, Cctv.Pilihan.TAMU), k); assertEquals(Cctv.Pilihan.DUA, Cctv.Pilihan.dari(Cctv.geser(d, -1, KINI + 9)));
+    }
+
+    @Test public void cctvKembaliSendiri() {
+        long menit = 60_000; JSONObject d = Halaman.buka(new JSONObject(), Halaman.CCTV, KINI); assertEquals(KINI + 5 * menit, Cctv.sampai(d, KINI + menit)); assertEquals(Halaman.CCTV, Halaman.dari(d, KINI + 5 * menit - 1)); assertEquals(Halaman.BERANDA, Halaman.dari(d, KINI + 5 * menit));
+        JSONObject ganti = Cctv.geser(d, 1, KINI + 4 * menit); assertEquals(Halaman.CCTV, Halaman.dari(ganti, KINI + 8 * menit)); assertEquals(Halaman.BERANDA, Halaman.dari(ganti, KINI + 9 * menit));
+        JSONObject lama = Data.setAtur(d, Cctv.KEMBALI, Cctv.TIGA_PULUH, KINI); assertEquals(Halaman.CCTV, Halaman.dari(lama, KINI + 29 * menit)); assertEquals(Halaman.BERANDA, Halaman.dari(lama, KINI + 30 * menit));
+        JSONObject tetap = Data.setAtur(d, Cctv.KEMBALI, Cctv.TETAP, KINI); assertEquals(Halaman.CCTV, Halaman.dari(tetap, KINI + 999 * menit)); assertEquals(Halaman.BERANDA, Halaman.dari(Data.setAtur(tetap, Cctv.KEMBALI, Cctv.LIMA, KINI + 60 * menit), KINI + 65 * menit));
+        assertEquals("jam tablet lebih cepat", KINI + 5 * menit, Cctv.sampai(Halaman.buka(new JSONObject(), Halaman.CCTV, KINI + 2 * menit), KINI));
+    }
+
+    @Test public void kamarBayiTidakMunculDariPermintaanLama() {
+        long menit = 60_000; JSONObject d = Data.setAtur(Cctv.buka(new JSONObject(), Cctv.Pilihan.BAYI, KINI), Cctv.KEMBALI, Cctv.TETAP, KINI); assertFalse(Cctv.basi(d, KINI + 5 * menit)); assertTrue(Cctv.basi(d, KINI + 6 * menit));
+        assertTrue(Cctv.basi(Cctv.buka(d, Cctv.Pilihan.DUA, KINI + 1), KINI + 600 * menit)); assertFalse(Cctv.basi(Cctv.buka(d, Cctv.Pilihan.TAMU, KINI + 1), KINI + 600 * menit));
+    }
+
+    @Test public void alamatKamera() {
+        JSONObject d = new JSONObject(); assertFalse(Cctv.adaSandi(d)); assertEquals(5543, Cctv.Kamera.TAMU.port(d)); assertNotEquals(Cctv.Kamera.TAMU.host(d), Cctv.Kamera.BAYI.host(d));
+        d = Data.setAtur(d, "alamatBayi", "10.0.2.2:5544", KINI); assertEquals("10.0.2.2", Cctv.Kamera.BAYI.host(d)); assertEquals(5544, Cctv.Kamera.BAYI.port(d)); assertEquals(5543, Cctv.Kamera.TAMU.port(d));
+        d = Data.setAtur(d, Cctv.NAMA, "a", KINI); assertFalse(Cctv.adaSandi(d)); assertTrue(Cctv.adaSandi(Data.setAtur(d, Cctv.SANDI, "b", KINI)));
     }
 }

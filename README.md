@@ -21,6 +21,8 @@ Dibuat dan dicoba pada TV TCL C06 (Android 11, 1280 x 720) dan Xiaomi Pad 6 (And
 | Tema | Dua rupa untuk Dasbor dan Minggu ini: Album dan Kalender sobek. Dipilih dari tablet |
 | Siang dan malam | Dasbor dan Minggu ini berwarna terang di siang hari, dan menjadi gelap sendiri pukul 18.00 sampai 06.00 WIB |
 | Pengingat | Muncul 10 detik dengan satu nada pendek, lalu menutup sendiri. Juga tampil di atas aplikasi lain, misalnya YouTube |
+| CCTV | Kamera di Wi-Fi rumah tampil langsung di TV, satu atau dua sekaligus, tanpa suara. Lihat [batasannya](#cctv) |
+| Remote | Berpindah halaman dan kamera dengan tombol panah. Semuanya juga bisa dari tablet |
 | Screensaver | Bingkai foto keluarga bisa dipakai sebagai screensaver TV |
 
 ## Yang dibutuhkan
@@ -125,7 +127,16 @@ Semua diisi dari tablet, dan perubahannya langsung tampil di TV selama Dasbor te
 
 ### Memilih tampilan TV
 
-Di bagian atas aplikasi tablet, pada **Yang tampil di TV**, pilih **Dasbor**, **Minggu ini**, atau **Bingkai foto**.
+Di bagian atas aplikasi tablet, pada **Yang tampil di TV**, pilih **Dasbor**, **Minggu ini**, **Bingkai foto**, atau **CCTV**.
+
+Dengan remote TV:
+
+| Tombol | Yang terjadi |
+|---|---|
+| Kanan, Kiri | Berpindah halaman |
+| Atas, Bawah | Berganti kamera, di halaman CCTV |
+| Kembali | Kembali ke Dasbor. Kalau sudah di Dasbor, keluar dari aplikasi |
+| OK, Kembali | Menjawab pengingat, selama pengingatnya tampil |
 
 Untuk mengganti rupanya, ketuk **Tema**, lalu pilih **Album** atau **Kalender sobek**. TV langsung berganti, jadi keduanya bisa dibandingkan sebelum menutup jendelanya. Tema berlaku untuk Dasbor dan Minggu ini.
 
@@ -173,6 +184,17 @@ Ulangi untuk setiap kalender. Untuk hari libur nasional, ketuk **Tambahkan hari 
 > [!WARNING]
 > Alamat rahasia itu seperti kunci: siapa pun yang memilikinya bisa membaca kalender Anda. Jangan kirim ke orang lain dan jangan tulis di repo ini. Kalau telanjur tersebar, setel ulang alamatnya dari halaman setelan yang sama, lalu sambungkan lagi.
 
+### CCTV
+
+1. Di tablet, buka tab **CCTV**, isi **Nama pengguna** dan **Kata sandi** kamera, lalu ketuk **Simpan dan periksa**. Cukup sekali.
+2. Ketuk **Tampilkan** pada kamera yang ingin dilihat. **Tutup** mengembalikan TV ke Dasbor.
+3. Di **Kembali ke Dasbor otomatis**, pilih 5 menit, 30 menit, atau tetap tampil.
+
+Halaman CCTV selalu dibuka dengan Ruang Tamu. Kamar Bayi hanya tampil kalau dipilih, karena terlihat oleh siapa pun di depan TV.
+
+> [!NOTE]
+> Bagian ini dibuat untuk dua kamera tertentu. Yang didukung hanya kamera dengan alamat video RTSP `/<kode>/live/channel1` berformat H.264, seperti sebagian kamera berbasis Tuya. Nama dan alamat IP kameranya diubah di `inti/src/main/java/id/rumah/dasbor/inti/Cctv.java`, lalu kedua aplikasi dibangun ulang.
+
 ### Screensaver TV (pilihan)
 
 Buka **Setelan > Preferensi perangkat > Screensaver** di TV, lalu pilih **Bingkai foto keluarga**. Kalau menunya tidak ada, atau remote tidak tersedia, jalankan dari komputer:
@@ -213,6 +235,8 @@ adb -d uninstall id.rumah.dasbor.tablet
 | Skrip gagal dengan pesan tentang `offline` | Jalankan `./gradlew :tv:assembleRelease :tablet:assembleRelease` sekali dengan internet, lalu ulangi skripnya |
 | Pengingat tidak muncul di atas aplikasi lain | Jalankan lagi `skrip/pasang-tv.sh`, atau perintah `appops` pada cara manual |
 | Pengingat baru tidak muncul | Buka Dasbor di TV sebentar supaya pengingatnya terkirim |
+| "Kamera tidak menjawab" | Pastikan kamera menyala dan memakai Wi-Fi yang sama. Kalau alamat IP-nya berubah, tetapkan alamatnya di router atau ubah di `Cctv.java`. TV mencoba lagi sendiri |
+| "Kamera menolak kata sandinya" | Isi ulang di tab **CCTV** di tablet. Huruf besar dan kecil dibedakan |
 | Acara lama masih tampil | TV mungkin tidak tersambung internet. Setelah dua jam, TV menampilkan kapan kalender terakhir dicek |
 
 Zona waktu aplikasi selalu Asia/Jakarta (WIB), apa pun setelan TV. Untuk zona lain, ubah `Kalender.ZONA` di `inti/`.
@@ -222,6 +246,8 @@ Zona waktu aplikasi selalu Asia/Jakarta (WIB), apa pun setelan TV. Untuk zona la
 - Tugas, pengingat, dan foto hanya berpindah antara tablet dan TV di Wi-Fi rumah, dalam keadaan tersandi (AES-256-GCM).
 - Satu-satunya layanan luar yang dihubungi adalah Google Calendar, dan hanya kalau Anda menyambungkannya.
 - Alamat iCal disimpan hanya di penyimpanan aplikasi tablet dan TV.
+- Video kamera berjalan langsung dari kamera ke TV, tidak direkam, dan tidak lewat tablet atau internet. Di antara kamera dan TV, videonya tidak disandikan, karena kameranya tidak mendukungnya.
+- Nama pengguna dan kata sandi kamera disimpan hanya di penyimpanan aplikasi tablet dan TV.
 - Tablet hanya melihat foto yang Anda pilih, bukan seluruh galeri.
 
 Kode empat angka cukup untuk Wi-Fi rumah, tetapi tidak menahan penyerang yang sudah menguasai jaringan tepat saat tablet dan TV dihubungkan. Matikan debugging di TV setelah selesai memasang kalau tidak dipakai lagi.
@@ -232,8 +258,8 @@ Kode empat angka cukup untuk Wi-Fi rumah, tetapi tidak menahan penyerang yang su
 |---|---|
 | `tv/` | Aplikasi TV |
 | `tablet/` | Aplikasi tablet |
-| `inti/` | Kode bersama tanpa kelas Android: penggabungan data, sambungan tersandi, pembaca kalender, dan ujinya |
-| `skrip/` | Skrip pemasangan |
+| `inti/` | Kode bersama tanpa kelas Android: penggabungan data, sambungan tersandi, pembaca kalender, sambungan kamera, dan ujinya |
+| `skrip/` | Skrip pemasangan, dan kamera tiruan untuk menguji CCTV |
 | `docs/` | [Rencana, status, dan keputusan desain](docs/rencana.md) |
 | `prototipe/` | Rancangan awal tampilan |
 | `founder/` | Penilaian ide di awal proyek |

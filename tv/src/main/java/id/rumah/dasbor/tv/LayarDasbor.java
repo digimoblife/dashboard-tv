@@ -23,7 +23,8 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
     private final Pelukis pelukis; private final boolean bingkaiSaja;
 
     private List<JSONObject> tugas = new ArrayList<>(); private boolean adaTablet; private String kode, namaTv = "TV", alamat, galat;
-    List<Kalender.Acara> acara = new ArrayList<>(); private boolean adaKalender; String peringatan, ketIngat = ""; private Suasana s = Suasana.SIANG; private final Sobek sobek = new Sobek(this);
+    List<Kalender.Acara> acara = new ArrayList<>(); boolean adaKalender; String peringatan, ketIngat = ""; private Suasana s = Suasana.SIANG; private final Sobek sobek = new Sobek(this);
+    private Video video; private final LayarCctv cctv = new LayarCctv(this); private final Runnable segera = this::segarkan, redup = this::invalidate; private JSONObject data = new JSONObject(); private Halaman halaman; private long capKamera, tunjukSampai;
     List<Pengingat.Butir> ingat = new ArrayList<>();
     private ExecutorService kerja; private Adegan adegan; private Bitmap gambar, lama; private String diminta; private float muncul = 1; private boolean gantiLatar; private ValueAnimator gerak;
 
@@ -33,16 +34,19 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         setSystemUiVisibility(SYSTEM_UI_FLAG_FULLSCREEN | SYSTEM_UI_FLAG_HIDE_NAVIGATION | SYSTEM_UI_FLAG_IMMERSIVE_STICKY | SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
-    void mulai() { if (kerja != null) return; kerja = Executors.newSingleThreadExecutor(); diminta = null; toko.buka(this); berdetak(); }
+    /** Dipanggil Video; screensaver tidak memakainya karena hanya menampilkan foto. */
+    void pasang(Video v) { video = v; }
 
-    void berhenti() { if (kerja == null) return; utama.removeCallbacks(detak); lupakanPopup(); toko.tutup(this); kerja.shutdown(); kerja = null; }
+    void mulai() { if (kerja != null) return; kerja = Executors.newSingleThreadExecutor(); diminta = null; halaman = null; capKamera = 0; toko.buka(this); berdetak(); }
+
+    void berhenti() { if (kerja == null) return; utama.removeCallbacks(detak); utama.removeCallbacks(segera); lupakanPopup(); if (video != null) video.atur(Collections.emptyList(), data); toko.tutup(this); kerja.shutdown(); kerja = null; }
 
     /** Cukup menggambar ulang sekali per menit, tepat saat menitnya berganti. */
     private void berdetak() { segarkan(); utama.removeCallbacks(detak); utama.postDelayed(detak, 60000 - System.currentTimeMillis() % 60000 + 20); }
 
     @Override public void segarkan() {
         if (kerja == null) return;
-        JSONObject data = toko.data(); tugas = Data.daftar(data, "tugas"); adaTablet = toko.adaTablet(); kode = toko.kode(); namaTv = toko.namaTv(); alamat = alamat(); galat = toko.galat();
+        long kini = System.currentTimeMillis(); data = rapikanCctv(toko.data(), kini); tugas = Data.daftar(data, "tugas"); adaTablet = toko.adaTablet(); kode = toko.kode(); namaTv = toko.namaTv(); alamat = alamat(); galat = toko.galat();
         acara = toko.jadwal().acara(); adaKalender = !Jadwal.aktif(data).isEmpty(); peringatan = toko.jadwal().peringatan(data, System.currentTimeMillis());
         if (popup() == null) periksaPengingat(data);
         ingat = toko.ingat().kotak(data, System.currentTimeMillis()); if (popup() != null) ingat.removeIf(b -> b.lewat && b.id.equals(popup().id));
@@ -51,13 +55,54 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         Adegan baru = Adegan.dari(data, toko.fotoAda(), System.currentTimeMillis(), bingkaiSaja, galat != null || !adaTablet ? Tema.ALBUM : Tema.dari(data));
         if (baru.kunci().equals(diminta)) { if (adegan != null && adegan.kunci().equals(diminta)) adegan = baru; } // keterangan foto bisa berubah
         else {
+            if (baru.jenis != Adegan.Jenis.CCTV && video != null) video.atur(Collections.emptyList(), data); // chip video dilepas sebelum gambar baru disusun
             String kunci = diminta = baru.kunci();
             kerja.execute(() -> {
                 Bitmap b; try { b = pelukis.lukis(baru); } catch (RuntimeException | OutOfMemoryError e) { Log.e("Dasbor", "gambar gagal disusun", e); return; }
                 utama.post(() -> { if (kunci.equals(diminta)) ganti(baru, b); else b.recycle(); });
             });
         }
-        invalidate();
+        if (!bingkaiSaja) { Halaman h = Halaman.dari(data, kini); if (halaman != null && h != halaman) tunjukkan(); halaman = h; utama.removeCallbacks(segera); if (h == Halaman.CCTV && Cctv.sampai(data, kini) != Long.MAX_VALUE) utama.postDelayed(segera, (Cctv.sampai(data, kini) - kini - 1) % 60000 + 20); }
+        aturVideo(); invalidate();
+    }
+
+    // --- Halaman dan CCTV
+
+    /** Menutup CCTV yang waktunya habis, dan mengembalikan pilihan kamera yang sudah lama ke Ruang Tamu. */
+    private JSONObject rapikanCctv(JSONObject data, long kini) {
+        if (bingkaiSaja || !Data.atur(data, Halaman.KUNCI, "").equals(Halaman.CCTV.kode)) return data;
+        if (Halaman.dari(data, kini) != Halaman.CCTV) return toko.ubah(d -> Halaman.buka(d, Halaman.BERANDA, kini));
+        long cap = Data.waktuAtur(data, Cctv.PILIHAN); boolean baru = cap != capKamera; capKamera = cap; return baru && Cctv.basi(data, kini) ? toko.ubah(d -> Cctv.buka(d, Cctv.Pilihan.TAMU, kini)) : data;
+    }
+
+    /** Kamera hanya disambung kalau yang tergambar dan yang dipilih sudah sama, jadi sisa pilihan lama tidak pernah ikut tersambung. */
+    private void aturVideo() {
+        if (video == null) return; boolean ya = kerja != null && kode == null && adegan != null && adegan.jenis == Adegan.Jenis.CCTV && Halaman.dari(data, System.currentTimeMillis()) == Halaman.CCTV && adegan.kamera.equals(Cctv.Pilihan.dari(data).kamera);
+        video.atur(ya ? adegan.kamera : Collections.emptyList(), data);
+    }
+
+    /** Kanan dan Kiri berpindah halaman, Atas dan Bawah berganti kamera, Kembali membuka Dasbor. Tombol untuk pengingat didahulukan. */
+    boolean remote(KeyEvent e) {
+        if (tombol(e)) return true; if (kode != null || kerja == null) return false;
+        int t = e.getKeyCode(), sisi = t == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : t == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0, tegak = t == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : t == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0;
+        boolean ditekan = e.getAction() == KeyEvent.ACTION_DOWN; long kini = System.currentTimeMillis(); Halaman h = Halaman.dari(toko.data(), kini);
+        if (t == KeyEvent.KEYCODE_BACK) { if (!ditekan || h == Halaman.BERANDA) return false; tombolDitelan = t; toko.ubah(d -> Halaman.buka(d, Halaman.BERANDA, kini)); return true; } // di Dasbor, Kembali tetap keluar dari aplikasi
+        if (sisi == 0 && tegak == 0) return false; if (!ditekan || e.getRepeatCount() > 0 || popup() != null) return true;
+        if (sisi != 0) toko.ubah(d -> Halaman.buka(d, h.geser(sisi), kini)); else if (h == Halaman.CCTV) toko.ubah(d -> Cctv.geser(d, tegak, kini)); return true;
+    }
+
+    /** Nama halaman tampil sebentar di bawah setiap kali halamannya berganti. */
+    private void tunjukkan() { tunjukSampai = SystemClock.elapsedRealtime() + 3000; utama.removeCallbacks(redup); utama.postDelayed(redup, 3020); }
+
+    private boolean menunjuk() { return SystemClock.elapsedRealtime() < tunjukSampai; }
+
+    private void penunjuk(Canvas k) {
+        float lebar = 16; for (Halaman h : Halaman.values()) lebar += lebar(h.nama, 24, TEBAL) + 44; float x = 640 - lebar / 2; bidang.setStyle(Paint.Style.FILL); bidang.setColor(0xF2171513); kotak.set(x, 624, x + lebar, 688); k.drawRoundRect(kotak, 32, 32, bidang); x += 8;
+        bidang.setStyle(Paint.Style.STROKE); bidang.setStrokeWidth(2); bidang.setColor(0x40FFFFFF); k.drawRoundRect(kotak, 32, 32, bidang); bidang.setStyle(Paint.Style.FILL); // supaya tepinya terlihat di latar gelap
+        for (Halaman h : Halaman.values()) {
+            float w = lebar(h.nama, 24, TEBAL) + 44; boolean ini = h == halaman; if (ini) { bidang.setColor(ORANYE); kotak.set(x, 632, x + w, 680); k.drawRoundRect(kotak, 24, 24, bidang); }
+            satuBaris(k, h.nama, x + w / 2, 632, 48, 24, TEBAL, ini ? TINTA : PUTIH, 0, w, Paint.Align.CENTER); x += w;
+        }
     }
 
     private void periksaPengingat(JSONObject data) {
@@ -69,7 +114,7 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
 
     private void ganti(Adegan baru, Bitmap b) {
         if (gerak != null) gerak.cancel();
-        lama = gambar; gambar = b; boolean pudar = lama != null && adegan.jenis == baru.jenis && adegan.tema == baru.tema; gantiLatar = pudar && !adegan.selatar(baru); adegan = baru;
+        lama = gambar; gambar = b; boolean pudar = lama != null && adegan.jenis == baru.jenis && baru.jenis != Adegan.Jenis.CCTV && adegan.tema == baru.tema; gantiLatar = pudar && !adegan.selatar(baru); adegan = baru; aturVideo();
         if (!pudar) { buangLama(); muncul = 1; invalidate(); return; }
         muncul = 0; gerak = ValueAnimator.ofFloat(0, 1).setDuration(900);
         gerak.addUpdateListener(g -> { muncul = (float) g.getAnimatedValue(); if (muncul >= 1) buangLama(); invalidate(); }); gerak.start();
@@ -89,15 +134,22 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
 
     @Override protected void onDraw(Canvas k) {
         ZonedDateTime kini = ZonedDateTime.now(ZONA); boolean bersuasana = adegan == null || adegan.bersuasana();
-        s = adegan != null && bersuasana ? adegan.suasana : Suasana.pada(kini); k.drawColor(kode != null || adegan == null ? s.latar : bersuasana ? adegan.latar() : TINTA);
+        s = adegan != null && bersuasana ? adegan.suasana : Suasana.pada(kini); boolean kamera = kode == null && adegan != null && adegan.jenis == Adegan.Jenis.CCTV;
+        if (!kamera) k.drawColor(kode != null || adegan == null ? s.latar : bersuasana ? adegan.latar() : TINTA);
         float skala = Math.min(getWidth() / 1280f, getHeight() / 720f); k.translate((getWidth() - 1280 * skala) / 2, (getHeight() - 720 * skala) / 2); k.scale(skala, skala);
         if (kode != null) { sambungkan(k); return; }
         if (adegan == null) return;
+        if (kamera) { long ms = System.currentTimeMillis(), sampai = Cctv.sampai(data, ms); cctv.lukis(k, kini, s, adegan.kamera, video, Cctv.adaSandi(data), menunjuk() || sampai == Long.MAX_VALUE ? 0 : Math.max(1, (sampai - ms + 59_999) / 60_000)); selesaikan(k); return; }
         // Di luar bidang foto, gambar lama dan baru sama; tidak perlu digambar dua kali saat foto memudar. Pada album isinya bahkan hanya warna latar.
         k.save(); boolean fotoSaja = adegan.jenis == Adegan.Jenis.BERANDA && !gantiLatar, album = adegan.tema == Tema.ALBUM; if (fotoSaja && album) k.clipRect(0, 0, 800, 575);
         if (lama != null) { halus.setAlpha(255); k.drawBitmap(lama, 0, 0, halus); if (fotoSaja && !album) k.clipRect(Sobek.BIDANG_FOTO); }
         halus.setAlpha(Math.round(255 * muncul)); k.drawBitmap(gambar, 0, 0, halus); k.restore();
-        tulisan(k, kini);
+        tulisan(k, kini); selesaikan(k);
+    }
+
+    /** Yang selalu di atas halaman apa pun: penunjuk halaman, lalu pengingat. */
+    private void selesaikan(Canvas k) {
+        if (menunjuk() && popup() == null) penunjuk(k);
         if (popup() != null) { bidang.setStyle(Paint.Style.FILL); bidang.setColor(0x9E0C0A09); k.drawRect(0, 0, 1280, 720, bidang); lukisKartu(k, Kartu.BESAR, 180, (720 - tinggiKartu(Kartu.BESAR, popup())) / 2); }
     }
 
@@ -158,7 +210,7 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         return "";
     }
 
-    private void kotakPengingat(Canvas k, LocalDate hariIni) {
+    void kotakPengingat(Canvas k, LocalDate hariIni) {
         kartu(k, 430, 540, 760, 682, s.oranye, false); Pengingat.Butir b = ingat.get(0); int tinta = 0xFF2B1206;
         if (lebar(b.judul, 28, TEBAL) <= 278) { tulis(k, kapan(b, hariIni), 456, 586, 28, TEBAL, tinta, 278); tulis(k, b.judul, 456, 626, 28, TEBAL, tinta, 278); tulis(k, ketIngat, 456, 659, 22, SEMI, 0xFF3F1C09, 278); return; }
         // Judul panjang: dua baris, dan pengingat lain cukup disebut jumlahnya.
@@ -187,7 +239,7 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         kartu(k, 800, 250, 1240, 660 - tinggi, s.kartu, false); for (Baris r : isi) r.lukis(k); kartu(k, 800, 680 - tinggi, 1240, 680, s.kartu, false); tugasRingkas(k, t, 680 - tinggi, tinggi);
     }
 
-    private void berikutnya(Canvas k, Kalender.Berikutnya b) {
+    void berikutnya(Canvas k, Kalender.Berikutnya b) {
         kartu(k, 800, 40, 1240, 230, s.utama, true); tulis(k, "Berikutnya", 826, 84, 22, SEMI, s.redam, 140);
         if (b == null) { tulis(k, "Belum ada acara", 826, 150, 34, TEBAL, s.teks, 388); tulis(k, "sampai sepekan ke depan", 826, 194, 24, SEMI, s.redam, 388); return; }
         String pil = b.hariLagi == 0 ? b.sisa() : b.hariLagi == 1 ? "Besok" : b.hariLagi < 7 ? namaHari(b.hari) : tanggal(b.hari); float lebar = lebar(pil, 22, SEMI) + 32;
@@ -222,7 +274,8 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         if (isi.isEmpty()) isi.add(new Baris(y += 48, b == null ? "Acara baru akan tampil di sini" : "Tidak ada acara lain", s.redam)); return y + 24;
     }
 
-    void titik(Canvas k, int warna, float x, float y) { bidang.setColor(warna); bidang.setStyle(Paint.Style.FILL); k.drawCircle(x, y, 6, bidang); }
+    void titik(Canvas k, int warna, float x, float y) { titik(k, warna, x, y, 6); }
+    void titik(Canvas k, int warna, float x, float y, float r) { bidang.setColor(warna); bidang.setStyle(Paint.Style.FILL); k.drawCircle(x, y, r, bidang); }
 
     private void minggu(Canvas k, ZonedDateTime kini, String jam, String ket) {
         satuBaris(k, "Minggu ini", 44, 36, 56, 44, EKSTRA, s.teks, -1, 500, Paint.Align.LEFT); satuBaris(k, jam, 1236, 36, 56, 44, EKSTRA, s.teks, -1, 300, Paint.Align.RIGHT);

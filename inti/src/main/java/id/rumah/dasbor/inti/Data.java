@@ -95,6 +95,9 @@ public final class Data {
         return x == null ? bawaan : x.optString("nilai", bawaan);
     }
 
+    /** Kapan pilihan itu terakhir dibuat; 0 bila belum pernah. */
+    public static long waktuAtur(JSONObject d, String kunci) { JSONObject s = d.optJSONObject("atur"), x = s == null ? null : s.optJSONObject(kunci); return x == null ? 0 : x.optLong("ubah"); }
+
     public static JSONObject setAtur(JSONObject d, String kunci, String nilai, long kini) {
         try {
             JSONObject s = d.optJSONObject("atur"), x = s == null ? null : s.optJSONObject(kunci);

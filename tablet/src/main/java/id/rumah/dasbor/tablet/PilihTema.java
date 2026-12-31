@@ -18,7 +18,7 @@ final class PilihTema {
 
     static void buka(MainActivity a) {
         Toko toko = Toko.dari(a); LinearLayout l = tumpuk(a), pilihan = new LinearLayout(a); int q = dp(a, 24); l.setPadding(q, q, q, dp(a, 12)); LinearLayout[] kartu = new LinearLayout[TEMA.length];
-        TextView h = teks(a, "Tema layar TV", 26, 700, TINTA); h.setAccessibilityHeading(true); l.addView(h); l.addView(teks(a, "Berlaku untuk Dasbor dan Minggu ini. Bingkai foto tidak berubah.", 17, 500, REDUP), ukuran(LEBAR_PENUH, SEPERLUNYA, 0, dp(a, 4)));
+        TextView h = teks(a, "Tema layar TV", 26, 700, TINTA); h.setAccessibilityHeading(true); l.addView(h); l.addView(teks(a, "Berlaku untuk Dasbor dan Minggu ini. Bingkai foto dan CCTV tidak berubah.", 17, 500, REDUP), ukuran(LEBAR_PENUH, SEPERLUNYA, 0, dp(a, 4)));
         Runnable tandai = () -> { Tema kini = Tema.dari(toko.data()); for (int i = 0; i < kartu.length; i++) { boolean ya = TEMA[i] == kini; kartu[i].setSelected(ya); kartu[i].setBackground(riak(a, bingkai(a, ya), 0x22171513, 18)); ((TextView) kartu[i].getChildAt(1)).setText(ya ? NAMA[i] + " (dipakai)" : NAMA[i]); } };
         for (int i = 0; i < TEMA.length; i++) {
             Tema t = TEMA[i]; LinearLayout k = kartu[i] = tumpuk(a); int p = dp(a, 12); k.setPadding(p, p, p, p); k.setFocusable(true); k.setClickable(true);
@@ -26,7 +26,7 @@ final class PilihTema {
             k.setOnClickListener(v -> {
                 toko.ubah(d -> {
                     long kini = System.currentTimeMillis(); d = Data.setAtur(d, Tema.KUNCI, t.kode, kini);
-                    return Data.atur(d, "tampil", "beranda").equals("bingkai") ? Data.setAtur(d, "tampil", "beranda", kini) : d; // supaya temanya terlihat
+                    Halaman dulu = Halaman.dari(d, kini); return dulu == Halaman.BINGKAI || dulu == Halaman.CCTV ? Halaman.buka(d, Halaman.BERANDA, kini) : d; // supaya temanya terlihat
                 });
                 tandai.run(); a.berubah();
             });

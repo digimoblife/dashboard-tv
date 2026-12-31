@@ -77,6 +77,9 @@ final class Toko implements PelayanTv.Toko {
         return data;
     }
 
+    /** Perubahan yang dibuat di TV sendiri, misalnya dengan remote. Tablet menerimanya saat menyinkronkan. */
+    synchronized JSONObject ubah(java.util.function.UnaryOperator<JSONObject> f) { return gabung(f.apply(data)); }
+
     @Override public synchronized void kode(String k) { kode = k; kabari(); }
 
     // --- Foto. Nama berkas selalu diambil dari daftar, bukan dari kiriman, jadi tidak bisa menunjuk ke tempat lain.
