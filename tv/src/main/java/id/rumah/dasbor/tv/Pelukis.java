@@ -3,7 +3,7 @@ package id.rumah.dasbor.tv;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.text.*;
-import id.rumah.dasbor.inti.Album;
+import id.rumah.dasbor.inti.*;
 import java.io.File;
 import org.json.JSONObject;
 
@@ -16,10 +16,10 @@ final class Pelukis {
     Pelukis(Toko toko, Drawable fotoAwal, Typeface huruf) { this.toko = toko; this.fotoAwal = fotoAwal; tulisan.setTypeface(huruf); tulisan.setTextSize(22); tulisan.setColor(0xFF4A3A2C); }
 
     Bitmap lukis(Adegan a) {
-        Bitmap hasil = Bitmap.createBitmap(a.jenis.lebar, a.jenis.tinggi, Bitmap.Config.ARGB_8888); hasil.setDensity(Bitmap.DENSITY_NONE); Canvas k = new Canvas(hasil); k.drawColor(a.bersuasana() ? a.suasana.latar : TINTA);
+        Bitmap hasil = Bitmap.createBitmap(a.jenis.lebar, a.jenis.tinggi, Bitmap.Config.ARGB_8888); hasil.setDensity(Bitmap.DENSITY_NONE); Canvas k = new Canvas(hasil); k.drawColor(a.bersuasana() ? a.latar() : TINTA);
         switch (a.jenis) {
             case MINGGU: break;
-            case BERANDA: album(k, a); break;
+            case BERANDA: if (a.tema == Tema.SOBEK) sobek(k, a); else album(k, a); break;
             case KOLASE:
                 int batas = Album.tegak(a.foto.get(1)) ? 620 : 416; // tanpa foto tegak, bidang kanan dilebarkan
                 foto(k, a.foto.get(0), new Rect(12, 12, batas, 354)); foto(k, a.foto.get(1), new Rect(batas + 12, 12, 1268, 708)); foto(k, a.foto.get(2), new Rect(12, 366, batas, 708)); break;
@@ -57,6 +57,14 @@ final class Pelukis {
             if (teman != null) cetak(k, a.suasana, teman, "", x, y, u, 2.4f, false); cetak(k, a.suasana, b, judul, x, y, u, -1.4f, true);
         }
         if (b != null) b.recycle(); if (teman != null) teman.recycle();
+    }
+
+    /** Kalender sobek: satu foto utuh ditempel dengan selotip di antara kalender dan kertas catatan. */
+    private void sobek(Canvas k, Adegan a) {
+        Sobek.Warna w = Sobek.Warna.pada(a.suasana); Sobek.latar(k, w, a.kalender); Rect ruang = new Rect(0, 0, 446, 398); Bitmap b = a.foto.isEmpty() ? null : baca(a.foto.get(0), ruang);
+        int[] u = b == null ? new int[]{446, 251} : Album.pas(b.getWidth(), b.getHeight(), 446, 398); float x = 679 - u[0] / 2f - TEPI, y = 450 - (u[1] + TEPI + KAKI) / 2f;
+        cetak(k, a.suasana, b, b == null ? "" : a.judul(), x, y, u, -1.6f, true); if (b != null) b.recycle();
+        k.save(); k.rotate(-1.6f, 679, 450); Sobek.selotip(k, w, 679, y); k.restore();
     }
 
     /** Satu cetakan: tepi putih, foto, dan keterangan di kakinya. Tanpa foto, dipakai gambar bawaan. */

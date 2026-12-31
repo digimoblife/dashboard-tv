@@ -210,6 +210,14 @@ public class IntiTest {
         for (String t : new String[]{"18:00", "23:59", "00:00", "05:59"}) assertTrue(t, Kalender.malam(LocalTime.parse(t))); for (String t : new String[]{"06:00", "12:00", "17:59"}) assertFalse(t, Kalender.malam(LocalTime.parse(t)));
     }
 
+    @Test public void temaDanPasaran() {
+        JSONObject d = new JSONObject(); assertEquals("bawaan", Tema.ALBUM, Tema.dari(d));
+        d = Data.setAtur(d, Tema.KUNCI, "sobek", 1000); assertEquals(Tema.SOBEK, Tema.dari(d));
+        assertEquals("pilihan terbaru menang di TV", Tema.ALBUM, Tema.dari(Data.gabung(d, Data.setAtur(new JSONObject(), Tema.KUNCI, "album", 2000), 3000)));
+        assertEquals("tema dari versi yang lebih baru", Tema.ALBUM, Tema.dari(Data.setAtur(d, Tema.KUNCI, "belum-ada", 4000)));
+        String[][] hari = {{"1945-08-17", "Legi"}, {"2026-12-31", "Pahing"}, {"2027-01-01", "Pon"}, {"2027-01-05", "Pahing"}, {"1945-08-16", "Kliwon"}}; for (String[] h : hari) assertEquals(h[0], h[1], Kalender.pasaran(LocalDate.parse(h[0])));
+    }
+
     @Test public void fotoYangDitempel() throws Exception {
         JSONObject tegak = new JSONObject("{id:t,lebar:720,tinggi:960}"), tegak2 = new JSONObject("{id:u,lebar:720,tinggi:960}"), lebar = new JSONObject("{id:l,lebar:1280,tinggi:853}");
         assertEquals("foto tegak mencari teman lebar", Arrays.asList(tegak, lebar), Album.tempel(Arrays.asList(tegak, tegak2, lebar))); assertEquals("tanpa foto lebar", Arrays.asList(tegak, tegak2), Album.tempel(Arrays.asList(tegak, tegak2)));

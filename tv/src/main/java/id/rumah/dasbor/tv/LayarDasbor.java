@@ -16,16 +16,16 @@ import org.json.JSONObject;
 
 /** Seluruh tampilan TV, digambar langsung pada kanvas rancangan 1280 x 720. */
 final class LayarDasbor extends Kanvas implements Toko.Layar {
-    private static final String[] HARI = {"Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"},
+    static final String[] HARI = {"Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"},
             BULAN = {"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
     private final Paint halus = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Runnable detak = this::berdetak;
     private final Pelukis pelukis; private final boolean bingkaiSaja;
 
     private List<JSONObject> tugas = new ArrayList<>(); private boolean adaTablet; private String kode, namaTv = "TV", alamat, galat;
-    private List<Kalender.Acara> acara = new ArrayList<>(); private boolean adaKalender; private String peringatan, ketIngat = ""; private Suasana s = Suasana.SIANG;
-    private List<Pengingat.Butir> ingat = new ArrayList<>();
-    private ExecutorService kerja; private Adegan adegan; private Bitmap gambar, lama; private String diminta; private float muncul = 1; private boolean gantiSuasana; private ValueAnimator gerak;
+    List<Kalender.Acara> acara = new ArrayList<>(); private boolean adaKalender; String peringatan, ketIngat = ""; private Suasana s = Suasana.SIANG; private final Sobek sobek = new Sobek(this);
+    List<Pengingat.Butir> ingat = new ArrayList<>();
+    private ExecutorService kerja; private Adegan adegan; private Bitmap gambar, lama; private String diminta; private float muncul = 1; private boolean gantiLatar; private ValueAnimator gerak;
 
     /** bingkaiSaja: dipakai screensaver, selalu menampilkan foto apa pun pilihan di tablet. */
     LayarDasbor(Context c, boolean bingkaiSaja) {
@@ -47,7 +47,8 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         if (popup() == null) periksaPengingat(data);
         ingat = toko.ingat().kotak(data, System.currentTimeMillis()); if (popup() != null) ingat.removeIf(b -> b.lewat && b.id.equals(popup().id));
         ketIngat = ketIngat(data);
-        Adegan baru = Adegan.dari(data, toko.fotoAda(), System.currentTimeMillis(), bingkaiSaja);
+        // Ajakan menghubungkan tablet dan pesan galat hanya punya tempat di tampilan album.
+        Adegan baru = Adegan.dari(data, toko.fotoAda(), System.currentTimeMillis(), bingkaiSaja, galat != null || !adaTablet ? Tema.ALBUM : Tema.dari(data));
         if (baru.kunci().equals(diminta)) { if (adegan != null && adegan.kunci().equals(diminta)) adegan = baru; } // keterangan foto bisa berubah
         else {
             String kunci = diminta = baru.kunci();
@@ -68,7 +69,7 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
 
     private void ganti(Adegan baru, Bitmap b) {
         if (gerak != null) gerak.cancel();
-        lama = gambar; gambar = b; boolean pudar = lama != null && adegan.jenis == baru.jenis; gantiSuasana = pudar && adegan.suasana != baru.suasana; adegan = baru;
+        lama = gambar; gambar = b; boolean pudar = lama != null && adegan.jenis == baru.jenis && adegan.tema == baru.tema; gantiLatar = pudar && !adegan.selatar(baru); adegan = baru;
         if (!pudar) { buangLama(); muncul = 1; invalidate(); return; }
         muncul = 0; gerak = ValueAnimator.ofFloat(0, 1).setDuration(900);
         gerak.addUpdateListener(g -> { muncul = (float) g.getAnimatedValue(); if (muncul >= 1) buangLama(); invalidate(); }); gerak.start();
@@ -88,13 +89,13 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
 
     @Override protected void onDraw(Canvas k) {
         ZonedDateTime kini = ZonedDateTime.now(ZONA); boolean bersuasana = adegan == null || adegan.bersuasana();
-        s = adegan != null && bersuasana ? adegan.suasana : Suasana.pada(kini); k.drawColor(bersuasana || kode != null ? s.latar : TINTA);
+        s = adegan != null && bersuasana ? adegan.suasana : Suasana.pada(kini); k.drawColor(kode != null || adegan == null ? s.latar : bersuasana ? adegan.latar() : TINTA);
         float skala = Math.min(getWidth() / 1280f, getHeight() / 720f); k.translate((getWidth() - 1280 * skala) / 2, (getHeight() - 720 * skala) / 2); k.scale(skala, skala);
         if (kode != null) { sambungkan(k); return; }
         if (adegan == null) return;
-        // Di luar bidang foto, layar utama hanya berisi warna latar; tidak perlu digambar dua kali saat foto memudar.
-        k.save(); if (adegan.jenis == Adegan.Jenis.BERANDA && !gantiSuasana) k.clipRect(0, 0, 800, 575);
-        if (lama != null) { halus.setAlpha(255); k.drawBitmap(lama, 0, 0, halus); }
+        // Di luar bidang foto, gambar lama dan baru sama; tidak perlu digambar dua kali saat foto memudar. Pada album isinya bahkan hanya warna latar.
+        k.save(); boolean fotoSaja = adegan.jenis == Adegan.Jenis.BERANDA && !gantiLatar, album = adegan.tema == Tema.ALBUM; if (fotoSaja && album) k.clipRect(0, 0, 800, 575);
+        if (lama != null) { halus.setAlpha(255); k.drawBitmap(lama, 0, 0, halus); if (fotoSaja && !album) k.clipRect(Sobek.BIDANG_FOTO); }
         halus.setAlpha(Math.round(255 * muncul)); k.drawBitmap(gambar, 0, 0, halus); k.restore();
         tulisan(k, kini);
         if (popup() != null) { bidang.setStyle(Paint.Style.FILL); bidang.setColor(0x9E0C0A09); k.drawRect(0, 0, 1280, 720, bidang); lukisKartu(k, Kartu.BESAR, 180, (720 - tinggiKartu(Kartu.BESAR, popup())) / 2); }
@@ -103,8 +104,8 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
     private void tulisan(Canvas k, ZonedDateTime kini) {
         String jam = jam(kini);
         switch (adegan.jenis) {
-            case BERANDA: beranda(k, kini); break;
-            case MINGGU: minggu(k, kini, jam); break;
+            case BERANDA: if (adegan.tema == Tema.SOBEK) sobek.beranda(k, kini, s, adegan.kalender); else beranda(k, kini); break;
+            case MINGGU: String ket = !adaKalender ? "Belum ada kalender. Sambungkan dari tablet." : peringatan; if (adegan.tema == Tema.SOBEK) sobek.minggu(k, kini, s, ket); else minggu(k, kini, jam, ket); break;
             case PENUH:
                 satuBaris(k, jam, 45, 610, 72, 72, TEBAL, PUTIH, -2, 400, Paint.Align.LEFT);
                 satuBaris(k, adegan.judul(), 1232, 648, 34, 26, SEDANG, PUTIH, 0, 760, Paint.Align.RIGHT); break;
@@ -128,8 +129,8 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
 
     // --- Layar utama
 
-    private static String namaHari(LocalDate d) { return HARI[d.getDayOfWeek().getValue() - 1]; }
-    private static String tanggal(LocalDate d) { return d.getDayOfMonth() + " " + BULAN[d.getMonthValue() - 1]; }
+    static String namaHari(LocalDate d) { return HARI[d.getDayOfWeek().getValue() - 1]; }
+    static String tanggal(LocalDate d) { return d.getDayOfMonth() + " " + BULAN[d.getMonthValue() - 1]; }
 
     /** Kartu bersudut bulat dengan bayangan; yang tinggi terlihat lebih menonjol. */
     private void kartu(Canvas k, float l, float t, float r, float b, int warna, boolean tinggi) {
@@ -148,7 +149,7 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         else { kartu(k, 800, 40, 1240, 680, s.utama, true); daftarTugas(k, tugasTampil(hariIni)); }
     }
 
-    private static String kapan(Pengingat.Butir b, LocalDate hariIni) { return (b.lewat ? "Tadi " : Instant.ofEpochMilli(b.waktu).atZone(ZONA).toLocalDate().equals(hariIni) ? "" : "Besok ") + jam(b.waktu); }
+    static String kapan(Pengingat.Butir b, LocalDate hariIni) { return (b.lewat ? "Tadi " : Instant.ofEpochMilli(b.waktu).atZone(ZONA).toLocalDate().equals(hariIni) ? "" : "Besok ") + jam(b.waktu); }
 
     /** Baris kecil di kartu pengingat: pengingat berikutnya, atau seberapa sering ia berulang. */
     private String ketIngat(JSONObject data) {
@@ -221,30 +222,35 @@ final class LayarDasbor extends Kanvas implements Toko.Layar {
         if (isi.isEmpty()) isi.add(new Baris(y += 48, b == null ? "Acara baru akan tampil di sini" : "Tidak ada acara lain", s.redam)); return y + 24;
     }
 
-    private void titik(Canvas k, int warna, float x, float y) { bidang.setColor(warna); bidang.setStyle(Paint.Style.FILL); k.drawCircle(x, y, 6, bidang); }
+    void titik(Canvas k, int warna, float x, float y) { bidang.setColor(warna); bidang.setStyle(Paint.Style.FILL); k.drawCircle(x, y, 6, bidang); }
 
-    private void minggu(Canvas k, ZonedDateTime kini, String jam) {
+    private void minggu(Canvas k, ZonedDateTime kini, String jam, String ket) {
         satuBaris(k, "Minggu ini", 44, 36, 56, 44, EKSTRA, s.teks, -1, 500, Paint.Align.LEFT); satuBaris(k, jam, 1236, 36, 56, 44, EKSTRA, s.teks, -1, 300, Paint.Align.RIGHT);
-        String ket = !adaKalender ? "Belum ada kalender. Sambungkan dari tablet." : peringatan; if (ket != null) satuBaris(k, ket, 1090, 44, 40, 24, SEMI, s.redam, 0, 720, Paint.Align.RIGHT);
+        if (ket != null) satuBaris(k, ket, 1090, 44, 40, 24, SEMI, s.redam, 0, 720, Paint.Align.RIGHT);
         LocalDate hariIni = kini.toLocalDate(), senin = hariIni.minusDays(hariIni.getDayOfWeek().getValue() - 1); float lebar = (1192 - 6 * 10) / 7f;
         for (int i = 0; i < 7; i++) {
             LocalDate d = senin.plusDays(i); boolean ini = d.equals(hariIni); float x = 44 + i * (lebar + 10); int dalam = (int) lebar - 26, tinta = ini ? 0xFF2B1206 : s.teks;
             kartu(k, x, 118, x + lebar, 684, ini ? s.utama : s.kartu, ini); k.save(); Path p = new Path(); p.addRoundRect(kotak, 22, 22, Path.Direction.CW); k.clipPath(p); bidang.setColor(ini ? s.oranye : s.kepala); k.drawRect(x, 118, x + lebar, 218, bidang); k.restore();
             satuBaris(k, HARI[i], x + 13, 130, 28, 22, SEMI, tinta, 0, dalam, Paint.Align.LEFT); satuBaris(k, "" + d.getDayOfMonth(), x + 13, 160, 46, 40, EKSTRA, tinta, 0, dalam, Paint.Align.LEFT);
-            List<Kalender.Acara> l = Kalender.pada(acara, d, ZONA); float y = 232; int n = 0;
-            // Hari ini yang penuh: acara yang sudah lewat mengalah.
-            if (ini) { float tinggi = 0; for (Kalender.Acara a : l) tinggi += 46 + susun(a.judul, dalam, 22, SEMI, s.teks, 3).getHeight(); long ms = kini.toInstant().toEpochMilli(); if (y + tinggi - 16 > 676) l.removeIf(a -> a.selesai <= ms && a.mulai < ms); }
-            for (Kalender.Acara a : l) {
-                float batas = n == l.size() - 1 ? 676 : 640; StaticLayout t = null;
-                for (int b = 3; b > 0; b--) { t = susun(a.judul, dalam, 22, SEMI, s.teks, b); if (y + 30 + t.getHeight() <= batas) break; t = null; }
-                if (t == null) break;
-                titik(k, s.titik(a.warna), x + 19, y + 14); satuBaris(k, a.jam(d, ZONA), x + 32, y, 28, 22, SEMI, s.redam, 0, dalam - 19, Paint.Align.LEFT); gaya(22, SEMI, s.teks, 0); lukis(k, t, x + 13, y + 30); y += 30 + t.getHeight() + 16; n++;
-            }
-            if (n < l.size()) satuBaris(k, (l.size() - n) + " lagi", x + 13, 646, 30, 22, SEMI, s.redam, 0, dalam, Paint.Align.LEFT);
+            acaraHari(k, kini, d, x, 232, dalam, s.teks, s.redam);
         }
     }
 
-    private List<JSONObject> tugasTampil(LocalDate hariIni) {
+    /** Acara satu hari di kolom Minggu ini, mulai dari y sampai kaki kolom. */
+    void acaraHari(Canvas k, ZonedDateTime kini, LocalDate d, float x, float y, int dalam, int teks, int redam) {
+        List<Kalender.Acara> l = Kalender.pada(acara, d, ZONA); int n = 0; boolean ini = d.equals(kini.toLocalDate());
+        // Hari ini yang penuh: acara yang sudah lewat mengalah.
+        if (ini) { float tinggi = 0; for (Kalender.Acara a : l) tinggi += 46 + susun(a.judul, dalam, 22, SEMI, teks, 3).getHeight(); long ms = kini.toInstant().toEpochMilli(); if (y + tinggi - 16 > 676) l.removeIf(a -> a.selesai <= ms && a.mulai < ms); }
+        for (Kalender.Acara a : l) {
+            float batas = n == l.size() - 1 ? 676 : 640; StaticLayout t = null;
+            for (int b = 3; b > 0; b--) { t = susun(a.judul, dalam, 22, SEMI, teks, b); if (y + 30 + t.getHeight() <= batas) break; t = null; }
+            if (t == null) break;
+            titik(k, s.titik(a.warna), x + 19, y + 14); satuBaris(k, a.jam(d, ZONA), x + 32, y, 28, 22, SEMI, redam, 0, dalam - 19, Paint.Align.LEFT); gaya(22, SEMI, teks, 0); lukis(k, t, x + 13, y + 30); y += 30 + t.getHeight() + 16; n++;
+        }
+        if (n < l.size()) satuBaris(k, (l.size() - n) + " lagi", x + 13, 646, 30, 22, SEMI, redam, 0, dalam, Paint.Align.LEFT);
+    }
+
+    List<JSONObject> tugasTampil(LocalDate hariIni) {
         List<JSONObject> belum = new ArrayList<>(), sudah = new ArrayList<>();
         for (JSONObject t : tugas) {
             if (!t.optBoolean("selesai")) belum.add(t);

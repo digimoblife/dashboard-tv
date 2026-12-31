@@ -63,6 +63,11 @@ public final class Kalender {
     /** Pukul 18.00 sampai 06.00 layar TV memakai warna malam. */
     public static boolean malam(LocalTime t) { return t.getHour() >= 18 || t.getHour() < 6; }
 
+    private static final String[] PASARAN = {"Legi", "Pahing", "Pon", "Wage", "Kliwon"};
+
+    /** Hari pasaran Jawa, dihitung dari 17 Agustus 1945 yang jatuh pada Jumat Legi. */
+    public static String pasaran(LocalDate d) { return PASARAN[(int) Math.floorMod(d.toEpochDay() - LocalDate.of(1945, 8, 17).toEpochDay(), 5L)]; }
+
     /** Membersihkan alamat hasil tempel; null bila jelas bukan alamat iCal. */
     public static String rapikan(String t) {
         t = t.trim().replaceAll("^[<\"']+|[>\"']+$", ""); if (t.toLowerCase(Locale.ROOT).startsWith("webcal://")) t = "https" + t.substring(6);

@@ -39,6 +39,7 @@ public final class MainActivity extends Activity {
         atas.addView(tombolTv, ukuran(SEPERLUNYA, SEPERLUNYA, 0, 0)); isiKepala.addView(atas);
         LinearLayout pilih = baris(this); TextView l = teks(this, "Yang tampil di TV", 17, 600, TINTA); l.setPadding(0, 0, dp(this, 20), 0); pilih.addView(l);
         tampil = new Segmen(this, new String[]{"Dasbor", "Minggu ini", "Bingkai foto"}, i -> { toko.ubah(d -> Data.setAtur(d, "tampil", TAMPIL[i], System.currentTimeMillis())); berubah(); }); pilih.addView(tampil, ukuran(0, SEPERLUNYA, 1, 0));
+        Button tema = tombol(this, "Tema", false); tema.setContentDescription("Tema layar TV"); tema.setOnClickListener(v -> PilihTema.buka(this)); LinearLayout.LayoutParams jarak = ukuran(SEPERLUNYA, SEPERLUNYA, 0, 0); jarak.leftMargin = dp(this, 12); pilih.addView(tema, jarak);
         isiKepala.addView(pilih, ukuran(LEBAR_PENUH, SEPERLUNYA, 0, dp(this, 14)));
         FrameLayout kepala = new FrameLayout(this); kepala.setBackgroundColor(ORANYE); kepala.addView(tengah(this, isiKepala)); akar.addView(kepala, ukuran(LEBAR_PENUH, SEPERLUNYA, 0, 0));
 

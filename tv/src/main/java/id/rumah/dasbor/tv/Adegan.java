@@ -14,17 +14,17 @@ final class Adegan {
         final int lebar, tinggi; Jenis(int l, int t) { lebar = l; tinggi = t; }
     }
 
-    final Jenis jenis; final List<JSONObject> foto; final Suasana suasana;
+    final Jenis jenis; final List<JSONObject> foto; final Suasana suasana; final Tema tema; /** Ada kalender yang aktif; menentukan susunan kertas pada Kalender sobek. */ final boolean kalender;
 
-    private Adegan(Jenis j, List<JSONObject> f, Suasana s) { jenis = j; foto = f; suasana = s; }
+    private Adegan(Jenis j, List<JSONObject> f, Suasana s, Tema t, boolean kalender) { jenis = j; foto = f; suasana = s; tema = t; this.kalender = kalender; }
 
-    static Adegan dari(JSONObject data, Set<String> ada, long kini, boolean bingkaiSaja) {
-        List<JSONObject> putar = Album.putar(data, ada, kini); Jenis j = Jenis.BERANDA; Suasana s = Suasana.pada(Instant.ofEpochMilli(kini).atZone(Kalender.ZONA));
-        if (!bingkaiSaja && Data.atur(data, "tampil", "").equals("minggu")) return new Adegan(Jenis.MINGGU, Collections.emptyList(), s);
+    static Adegan dari(JSONObject data, Set<String> ada, long kini, boolean bingkaiSaja, Tema tema) {
+        List<JSONObject> putar = Album.putar(data, ada, kini); Jenis j = Jenis.BERANDA; Suasana s = Suasana.pada(Instant.ofEpochMilli(kini).atZone(Kalender.ZONA)); boolean kalender = !Jadwal.aktif(data).isEmpty();
+        if (!bingkaiSaja && Data.atur(data, "tampil", "").equals("minggu")) return new Adegan(Jenis.MINGGU, Collections.emptyList(), s, tema, kalender);
         if (bingkaiSaja || Data.atur(data, "tampil", "beranda").equals("bingkai")) {
             String g = Data.atur(data, "gaya", "penuh"); j = g.equals("bingkai") ? Jenis.BINGKAI : g.equals("kolase") && !putar.isEmpty() ? Jenis.KOLASE : Jenis.PENUH;
         }
-        return new Adegan(j, j == Jenis.BERANDA ? Album.tempel(putar) : j == Jenis.KOLASE ? Album.kolase(putar) : putar.isEmpty() ? putar : putar.subList(0, 1), s);
+        return new Adegan(j, j == Jenis.BERANDA && tema == Tema.ALBUM ? Album.tempel(putar) : j == Jenis.KOLASE ? Album.kolase(putar) : putar.isEmpty() ? putar : putar.subList(0, 1), s, tema, kalender);
     }
 
     /** Bidang foto pada gaya bingkai kayu saat fotonya memenuhi bingkai. */
@@ -36,11 +36,17 @@ final class Adegan {
     /** Layar yang memakai warna siang dan malam. */
     boolean bersuasana() { return jenis == Jenis.BERANDA || jenis == Jenis.MINGGU; }
 
+    /** Warna di belakang gambar, juga untuk tepi layar yang bukan 16:9. */
+    int latar() { return tema == Tema.SOBEK ? Sobek.Warna.pada(suasana).dinding : suasana.latar; }
+
+    /** Gambar latarnya sama selain bidang fotonya, jadi saat berganti foto cukup bidang itu yang dipudarkan. */
+    boolean selatar(Adegan a) { return suasana == a.suasana && (tema == Tema.ALBUM || kalender == a.kalender); }
+
     String judul() { return foto.isEmpty() ? "" : foto.get(0).optString("judul"); }
 
     /** Selama kuncinya sama, gambar tidak perlu disusun ulang. */
     String kunci() {
-        StringBuilder s = new StringBuilder(jenis.name()); if (bersuasana()) s.append(suasana);
+        StringBuilder s = new StringBuilder(jenis.name()); if (bersuasana()) s.append(suasana).append(tema).append(tema == Tema.SOBEK && kalender);
         for (JSONObject f : foto) { s.append('|').append(f.optString("id")); if (jenis == Jenis.BERANDA) s.append(f.optString("judul")); } // di layar utama keterangannya ikut tercetak
         return s.toString();
     }

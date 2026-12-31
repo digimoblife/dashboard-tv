@@ -9,11 +9,17 @@ Prototipe desain: https://claude.ai/artifact/JyATL8LiRfsLo5DEiWrku5
 | 3 | Google Calendar lewat alamat rahasia iCal, tampilan Minggu ini | Selesai, kalender sudah tampil di TV |
 | 4 | Pengingat, juga di atas aplikasi lain, lalu uji memori dan kelancaran | Lolos di emulator. Di TV asli, pengingat contoh tampil di atas YouTube (memori 36 MB). Pengingat sungguhan yang dipicu alarm TV belum terlihat hasilnya |
 | 5 | Tampilan album terang untuk layar utama dan Minggu ini, versi siang dan malam | Selesai, versi siang sudah tampil di TV. Versi malam, foto tegak, dan Minggu ini baru diperiksa di emulator |
+| 6 | Pilihan tema di tablet, dan tema Kalender sobek untuk layar utama dan Minggu ini | Selesai. Terpasang di TV dan Xiaomi Pad 6; versi malam sudah tampil di TV dengan foto asli. Versi siang, foto tegak, dan data padat baru diperiksa di emulator |
 
 ## Keputusan
 
-- **Layar utama bergaya album terang.** Foto tampil utuh seperti cetakan yang sedikit miring, dengan keterangan di kakinya dan foto berikutnya di belakang. Foto tegak ditemani foto lebar terdekat (`Album.tempel`). Konsekuensinya, foto lebih kecil daripada saat memenuhi bidang.
+- **Layar utama bergaya album terang** (tema bawaan). Foto tampil utuh seperti cetakan yang sedikit miring, dengan keterangan di kakinya dan foto berikutnya di belakang. Foto tegak ditemani foto lebar terdekat (`Album.tempel`). Konsekuensinya, foto lebih kecil daripada saat memenuhi bidang.
 - **Warna siang dan malam** (`Suasana`) berganti sendiri pukul 18.00 dan 06.00 WIB, untuk layar utama dan Minggu ini. Bingkai foto tidak ikut berubah.
+- **Tema** (`Tema`) dipilih lewat tombol Tema di tablet dan ikut jalur sinkron biasa (`atur.tema`), jadi tidak butuh remote. Hanya layar utama dan Minggu ini yang bertema. Kalau tablet belum terhubung atau ada galat, TV memakai album, karena ajakan dan pesannya hanya punya tempat di sana.
+- **Kalender sobek** (`Sobek`): kalender, kertas catatan, dan bayangannya dilukis sekali di gambar latar; yang digambar tiap kali hanya tulisan. Saat foto berganti, hanya `BIDANG_FOTO` yang dipudarkan. Tanpa kalender, dua kertas catatan menjadi satu kertas panjang untuk tugas.
+- **Kalender sobek di TV asli** saat foto memudar, dua kali diukur: 53 dan 54 gambar per detik, paling banyak satu gambar tersendat, memori 60 dan 61 MB.
+- **Perbandingan di emulator** saat foto memudar (persentil 90 per gambar): album 25 ms, Kalender sobek 18 ms; memori 56 dan 58 MB. Angka ini hanya untuk membandingkan, bukan ukuran di TV.
+- **Tema berikutnya** yang sudah dirancang: Garis hari, Koran keluarga, Papan stasiun. Ditambahkan satu per satu, asalkan di TV asli memori tetap di bawah 80 MB dan pergantian foto tetap sekitar 55 gambar per detik.
 - **Kartu "Berikutnya"** menonjolkan acara berjam terdekat yang belum mulai hari ini; kalau sudah tidak ada, acara pertama di hari berikutnya (`Kalender.berikutnya`). Acara itu tidak diulang di agenda.
 - **Pada Bingkai foto, foto lebar memenuhi layar.** Foto dipotong hanya bila yang hilang paling banyak 35 persen, dan bagian atas dipotong lebih sedikit supaya kepala tidak hilang. Foto tegak dan panorama tetap utuh dengan tepi buram (atau kertas putih pada bingkai kayu).
 - **Kelancaran di TV asli:** saat foto memudar, sekitar 55 gambar per detik; memori 54 sampai 58 MB. Menyimpan foto sebagai bitmap `HARDWARE` atau merekam kartu ke `RenderNode` pernah dicoba dan tidak membuatnya lebih lancar.

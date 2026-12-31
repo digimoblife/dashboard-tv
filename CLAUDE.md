@@ -14,7 +14,8 @@ Baca `docs/rencana.md` untuk tahap, keputusan desain, dan cara kedua aplikasi be
 
 - Java 17 tanpa AndroidX atau pustaka lain, supaya ringan. minSdk TV 26, tablet 28, targetSdk 36.
 - `inti/` tidak boleh memakai kelas Android. `org.json` di sana hanya untuk kompilasi dan uji; di perangkat dipakai milik sistem.
-- Layar TV digambar di satu `View` (`LayarDasbor`) pada kanvas 1280 x 720. Teks terkecil 22. Foto disusun `Pelukis` di utas belakang: di layar utama foto tampil utuh sebagai cetakan; pada Bingkai foto, foto lebar memenuhi bidangnya (`Album.penuh`). Warna layar utama dan Minggu ini diambil dari `Suasana` (siang dan malam), jangan ditulis langsung.
+- Layar TV digambar di satu `View` (`LayarDasbor`) pada kanvas 1280 x 720. Teks terkecil 22. Foto disusun `Pelukis` di utas belakang: di layar utama foto tampil utuh sebagai cetakan; pada Bingkai foto, foto lebar memenuhi bidangnya (`Album.penuh`). Warna layar utama dan Minggu ini diambil dari `Suasana` (tema album) atau `Sobek.Warna` (tema Kalender sobek), masing-masing siang dan malam, jangan ditulis langsung.
+- Tema baru: tambah di `Tema`, tulis kelas gambarnya di TV, dan tambah pilihannya di `PilihTema`. Yang diam dan berbayang masuk gambar latar (`Pelukis`), bukan digambar di `onDraw`.
 - Aplikasi ditandatangani dengan kunci debug Mac ini (`~/.android/debug.keystore`). Kalau kunci itu hilang, aplikasi harus dihapus dulu sebelum memasang versi baru.
 
 ## TV

@@ -18,7 +18,8 @@ Dibuat dan dicoba pada TV TCL C06 (Android 11, 1280 x 720) dan Xiaomi Pad 6 (And
 | Dasbor | Foto, jam, acara berikutnya, agenda, tugas, dan pengingat dalam satu layar |
 | Minggu ini | Acara sepekan dari Google Calendar |
 | Bingkai foto | Tiga gaya: layar penuh, bingkai kayu, dan kolase. Foto berganti tiap menit |
-| Siang dan malam | Dasbor dan Minggu ini berwarna krem di siang hari, dan menjadi gelap sendiri pukul 18.00 sampai 06.00 WIB |
+| Tema | Dua rupa untuk Dasbor dan Minggu ini: Album dan Kalender sobek. Dipilih dari tablet |
+| Siang dan malam | Dasbor dan Minggu ini berwarna terang di siang hari, dan menjadi gelap sendiri pukul 18.00 sampai 06.00 WIB |
 | Pengingat | Muncul 10 detik dengan satu nada pendek, lalu menutup sendiri. Juga tampil di atas aplikasi lain, misalnya YouTube |
 | Screensaver | Bingkai foto keluarga bisa dipakai sebagai screensaver TV |
 
@@ -125,6 +126,8 @@ Semua diisi dari tablet, dan perubahannya langsung tampil di TV selama Dasbor te
 ### Memilih tampilan TV
 
 Di bagian atas aplikasi tablet, pada **Yang tampil di TV**, pilih **Dasbor**, **Minggu ini**, atau **Bingkai foto**.
+
+Untuk mengganti rupanya, ketuk **Tema**, lalu pilih **Album** atau **Kalender sobek**. TV langsung berganti, jadi keduanya bisa dibandingkan sebelum menutup jendelanya. Tema berlaku untuk Dasbor dan Minggu ini.
 
 ### Tugas
 
